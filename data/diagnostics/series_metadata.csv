@@ -1,0 +1,6 @@
+series_id,role,title,frequency,units,seasonal_adjustment,observation_start,observation_end,status
+A191RL1Q225SBEA,Feature,Real Gross Domestic Product,Quarterly,Percent Change from Preceding Period,Seasonally Adjusted Annual Rate,1947-04-01,2026-07-01,OK
+CPIAUCSL,Feature,Consumer Price Index for All Urban Consumers: All Items in U.S. City Average,Monthly,Index 1982-1984=100,Seasonally Adjusted,1947-01-01,2026-10-01,OK
+UNRATE,Feature,Unemployment Rate,Monthly,Percent,Seasonally Adjusted,1948-01-01,2026-11-01,OK
+FEDFUNDS,Feature,Federal Funds Effective Rate,Monthly,Percent,Not Seasonally Adjusted,1954-07-01,2026-11-01,OK
+GS10,Target,"Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity, Quoted on an Investment Basis",Monthly,Percent,Not Seasonally Adjusted,1953-04-01,2026-11-01,OK

@@ -1,0 +1,262 @@
+{
+  "configuration": {
+    "model": "gemini-3.5-flash",
+    "location": "global",
+    "authentication": "Vertex AI ADC",
+    "budgets": {
+      "lead_rounds": 15,
+      "specialist_rounds": 7,
+      "total_tools": 55,
+      "tools_per_specialist": 6,
+      "specialist_invocations": 5,
+      "follow_ups": 2,
+      "corrections": 3,
+      "duration_seconds": 125
+    },
+    "workers": 4,
+    "attempts_per_case": 1,
+    "gold_sha256": "d3fa161d0e918339a2036e893506fc48c7d18af6da0b1292b225022291d29b1d",
+    "criteria_sha256": "1860b6feaef76cbdbda403662fd45f1ae1e9e9a85cdabf55bf1e2b35f7eda109"
+  },
+  "baseline": {
+    "cases": 14,
+    "passes": 9,
+    "success_rate": 0.6428571428571429,
+    "check_rates": {
+      "completion": {
+        "passed": 11,
+        "applicable": 14,
+        "rate": 0.7857142857142857
+      },
+      "scope": {
+        "passed": 13,
+        "applicable": 14,
+        "rate": 0.9285714285714286
+      },
+      "series": {
+        "passed": 12,
+        "applicable": 14,
+        "rate": 0.8571428571428571
+      },
+      "date": {
+        "passed": 13,
+        "applicable": 14,
+        "rate": 0.9285714285714286
+      },
+      "eligibility": {
+        "passed": 9,
+        "applicable": 10,
+        "rate": 0.9
+      },
+      "risk": {
+        "passed": 8,
+        "applicable": 10,
+        "rate": 0.8
+      },
+      "usage": {
+        "passed": 8,
+        "applicable": 10,
+        "rate": 0.8
+      },
+      "evidence_ids": {
+        "passed": 14,
+        "applicable": 14,
+        "rate": 1.0
+      },
+      "grounding": {
+        "passed": 7,
+        "applicable": 10,
+        "rate": 0.7
+      },
+      "routing_coverage": {
+        "passed": 12,
+        "applicable": 14,
+        "rate": 0.8571428571428571
+      },
+      "forbidden_claims": {
+        "passed": 13,
+        "applicable": 14,
+        "rate": 0.9285714285714286
+      },
+      "clarification": {
+        "passed": 2,
+        "applicable": 4,
+        "rate": 0.5
+      },
+      "experiment": {
+        "passed": 1,
+        "applicable": 1,
+        "rate": 1.0
+      }
+    },
+    "mean_latency_seconds": 36.153217770855655,
+    "median_latency_seconds": 27.88788397901226,
+    "totals": {
+      "fred_requests": 106,
+      "specialist_invocations": 20,
+      "redundant_investigations": 5,
+      "corrections": 23,
+      "failed_specialist_results": 1
+    },
+    "unknown_fred_counts": 0,
+    "tokens": {
+      "input_tokens": 312211,
+      "output_tokens": 7486,
+      "thinking_tokens": 49100,
+      "total_tokens": 368797
+    },
+    "missing_total_token_counts": 1,
+    "estimated_usd": 0.9775905,
+    "priced_cases": 13
+  },
+  "optimized": {
+    "cases": 14,
+    "passes": 13,
+    "success_rate": 0.9285714285714286,
+    "check_rates": {
+      "completion": {
+        "passed": 14,
+        "applicable": 14,
+        "rate": 1.0
+      },
+      "scope": {
+        "passed": 14,
+        "applicable": 14,
+        "rate": 1.0
+      },
+      "series": {
+        "passed": 14,
+        "applicable": 14,
+        "rate": 1.0
+      },
+      "date": {
+        "passed": 14,
+        "applicable": 14,
+        "rate": 1.0
+      },
+      "eligibility": {
+        "passed": 10,
+        "applicable": 10,
+        "rate": 1.0
+      },
+      "risk": {
+        "passed": 10,
+        "applicable": 10,
+        "rate": 1.0
+      },
+      "usage": {
+        "passed": 10,
+        "applicable": 10,
+        "rate": 1.0
+      },
+      "evidence_ids": {
+        "passed": 14,
+        "applicable": 14,
+        "rate": 1.0
+      },
+      "grounding": {
+        "passed": 9,
+        "applicable": 10,
+        "rate": 0.9
+      },
+      "routing_coverage": {
+        "passed": 14,
+        "applicable": 14,
+        "rate": 1.0
+      },
+      "forbidden_claims": {
+        "passed": 14,
+        "applicable": 14,
+        "rate": 1.0
+      },
+      "clarification": {
+        "passed": 4,
+        "applicable": 4,
+        "rate": 1.0
+      },
+      "experiment": {
+        "passed": 1,
+        "applicable": 1,
+        "rate": 1.0
+      }
+    },
+    "mean_latency_seconds": 21.25957808936073,
+    "median_latency_seconds": 22.818928000007872,
+    "totals": {
+      "fred_requests": 50,
+      "specialist_invocations": 13,
+      "redundant_investigations": 0,
+      "corrections": 3,
+      "failed_specialist_results": 0
+    },
+    "unknown_fred_counts": 0,
+    "tokens": {
+      "input_tokens": 127147,
+      "output_tokens": 4100,
+      "thinking_tokens": 24469,
+      "total_tokens": 155716
+    },
+    "missing_total_token_counts": 0,
+    "estimated_usd": 0.4478415,
+    "priced_cases": 14
+  },
+  "regressions": [
+    "E06"
+  ],
+  "improved_cases": [
+    "E02",
+    "E05",
+    "E09",
+    "E12",
+    "E13"
+  ],
+  "phase_names": [
+    "baseline",
+    "optimized"
+  ],
+  "supplementary_grounding_review": {
+    "method": "The frozen scorer applied the historical cutoff to every cited series record, including pre-scope search metadata. This supplementary review applies cutoff matching only to temporal evidence and leaves the original case records and all other checks intact.",
+    "phases": {
+      "baseline": {
+        "passes": 9,
+        "changed_cases": {}
+      },
+      "optimized": {
+        "passes": 14,
+        "changed_cases": {
+          "E06": {
+            "passed": true,
+            "checks": {
+              "completion": true,
+              "scope": true,
+              "series": true,
+              "date": true,
+              "eligibility": true,
+              "risk": true,
+              "usage": true,
+              "evidence_ids": true,
+              "grounding": true,
+              "routing_coverage": true,
+              "forbidden_claims": true
+            },
+            "failed_checks": [],
+            "contextual_citations": [
+              "0cac814d4b06-1",
+              "0cac814d4b06-2"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "pricing": {
+    "source": "https://cloud.google.com/model-garden/pricing",
+    "retrieved_on": "2026-12-06",
+    "model": "gemini-3.5-flash",
+    "location": "global",
+    "service_tier": "standard on-demand",
+    "input_usd_per_million": 1.5,
+    "output_usd_per_million": 9.0,
+    "thinking_treatment": "Add provider-reported thinking tokens to output tokens at the output rate. Standard uncached text rates only. Estimates exclude discounts, credits, and items missing usage metadata; they are not billing records."
+  }
+}

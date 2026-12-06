@@ -1,0 +1,157 @@
+{
+  "forecast_specification": {
+    "frequency": "quarterly",
+    "cutoff_rule": "calendar quarter end, end-of-day, date-level availability",
+    "horizon": "next complete calendar quarter",
+    "first_cutoff": "2015-03-31",
+    "last_cutoff": "2025-09-30",
+    "target_data_end": "2025-12-31",
+    "expected_candidate_rows_per_dataset": 43
+  },
+  "dataset_versions": {
+    "naive": "Potentially leaky comparator. Latest revised feature values for the cutoff quarter.",
+    "lag_adjusted": "Latest revised values for component dates selected using the historical snapshot.",
+    "point_in_time": "Historical snapshot values for the same component dates as lag_adjusted."
+  },
+  "feature_transformations": {
+    "gdp_growth": {
+      "series_id": "A191RL1Q225SBEA",
+      "method": "native_quarterly_annualized_growth"
+    },
+    "inflation_yoy": {
+      "series_id": "CPIAUCSL",
+      "method": "quarter_end_month_cpi_yoy_percent_change"
+    },
+    "unemployment_rate": {
+      "series_id": "UNRATE",
+      "method": "mean_of_three_months"
+    },
+    "federal_funds_rate": {
+      "series_id": "FEDFUNDS",
+      "method": "mean_of_three_months"
+    }
+  },
+  "target": {
+    "series_id": "GS10",
+    "definition": "Latest realized mean of all three next-quarter monthly values.",
+    "training_label_availability": "The maximum of all three first recorded release dates is the earliest recorded availability of a complete label. Use target provenance to determine the actual label vintage at training time. The latest realized values are evaluation outcomes and may contain later revisions."
+  },
+  "missing_data_policy": {
+    "maximum_quarters_back": 4,
+    "eligible_quarters": "The cutoff quarter is completed at end-of-day. Check that quarter and up to four older quarters.",
+    "older_quarters": "Skip a newer quarter only when at least one required component is known to be ineligible. An unverified newer quarter blocks selection when no known missing component makes it ineligible.",
+    "required_components": "Use all required component observations, leave incomplete values blank, and apply no imputation.",
+    "alignment": "Retain all candidate cutoffs separately and intersect complete rows across variants using the shared target."
+  },
+  "retrieval": {
+    "build_started_at": "2026-12-06T03:44:52.463379+00:00",
+    "build_finished_at": "2026-12-06T03:48:22.277839+00:00",
+    "latest": {
+      "A191RL1Q225SBEA": {
+        "retrieved_at": "2026-12-06T03:44:52.743768+00:00",
+        "rows": 48,
+        "valid_rows": 48,
+        "issue": null
+      },
+      "CPIAUCSL": {
+        "retrieved_at": "2026-12-06T03:44:53.389520+00:00",
+        "rows": 154,
+        "valid_rows": 153,
+        "issue": null
+      },
+      "UNRATE": {
+        "retrieved_at": "2026-12-06T03:44:54.080069+00:00",
+        "rows": 144,
+        "valid_rows": 143,
+        "issue": null
+      },
+      "FEDFUNDS": {
+        "retrieved_at": "2026-12-06T03:44:54.668839+00:00",
+        "rows": 144,
+        "valid_rows": 144,
+        "issue": null
+      },
+      "GS10": {
+        "retrieved_at": "2026-12-06T03:44:55.509526+00:00",
+        "rows": 129,
+        "valid_rows": 129,
+        "issue": null
+      }
+    },
+    "initial_releases": {
+      "A191RL1Q225SBEA": {
+        "retrieved_at": "2026-12-06T03:44:53.149617+00:00",
+        "rows": 46,
+        "valid_rows": 46,
+        "issue": null
+      },
+      "CPIAUCSL": {
+        "retrieved_at": "2026-12-06T03:44:53.875155+00:00",
+        "rows": 154,
+        "valid_rows": 153,
+        "issue": null
+      },
+      "UNRATE": {
+        "retrieved_at": "2026-12-06T03:44:54.470229+00:00",
+        "rows": 144,
+        "valid_rows": 143,
+        "issue": null
+      },
+      "FEDFUNDS": {
+        "retrieved_at": "2026-12-06T03:44:55.128102+00:00",
+        "rows": 144,
+        "valid_rows": 144,
+        "issue": null
+      },
+      "GS10": {
+        "retrieved_at": "2026-12-06T03:44:55.923443+00:00",
+        "rows": 129,
+        "valid_rows": 129,
+        "issue": null
+      }
+    },
+    "historical": {
+      "attempted_snapshots": 172,
+      "successful_snapshots": 172,
+      "observation_rows": 2408,
+      "first_retrieved_at": "2026-12-06T03:44:56.139697+00:00",
+      "last_retrieved_at": "2026-12-06T03:48:21.968323+00:00",
+      "issues": []
+    }
+  },
+  "row_counts": {
+    "naive": 43,
+    "lag_adjusted": 43,
+    "point_in_time": 43,
+    "naive_aligned": 43,
+    "lag_adjusted_aligned": 43,
+    "point_in_time_aligned": 43,
+    "feature_provenance": 516,
+    "target_provenance": 43,
+    "dataset_diagnostics": 43
+  },
+  "excluded_cutoffs": [],
+  "october_2025": [
+    {
+      "series_id": "CPIAUCSL",
+      "observation_date": "2025-10-01",
+      "latest_status": "explicit_missing",
+      "feature_component_uses": 0,
+      "target_component_uses": 0
+    },
+    {
+      "series_id": "UNRATE",
+      "observation_date": "2025-10-01",
+      "latest_status": "explicit_missing",
+      "feature_component_uses": 0,
+      "target_component_uses": 0
+    },
+    {
+      "series_id": "GS10",
+      "observation_date": "2025-10-01",
+      "latest_status": "valid",
+      "feature_component_uses": 0,
+      "target_component_uses": 1
+    }
+  ]
+}

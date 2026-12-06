@@ -1,0 +1,36 @@
+series_id,as_of_date,units,matched_observations,changed_observations,percent_changed,mean_absolute_revision,max_absolute_revision,status
+A191RL1Q225SBEA,2000-06-30,Percent Change from Preceding Period,,,,,,Comparison unavailable
+A191RL1Q225SBEA,2005-06-30,Percent Change from Preceding Period,,,,,,Comparison unavailable
+A191RL1Q225SBEA,2010-06-30,Percent Change from Preceding Period,,,,,,Comparison unavailable
+A191RL1Q225SBEA,2015-06-30,Percent Change from Preceding Period,3,2,66.666667,1.333333,3.8,Compared
+A191RL1Q225SBEA,2020-06-30,Percent Change from Preceding Period,3,3,100.000000,1.200000,2.7,Compared
+A191RL1Q225SBEA,2025-06-30,Percent Change from Preceding Period,3,2,66.666667,0.233333,0.6,Compared
+A191RL1Q225SBEA,All sampled dates,Percent Change from Preceding Period,9,7,77.777778,0.922222,3.8,Compared (3/6 snapshots queryable with latest data)
+CPIAUCSL,2000-06-30,Index 1982-1984=100,11,5,45.454545,0.081818,0.3,Compared
+CPIAUCSL,2005-06-30,Index 1982-1984=100,11,11,100.000000,0.300000,0.500,Compared
+CPIAUCSL,2010-06-30,Index 1982-1984=100,11,11,100.000000,0.172364,0.376,Compared
+CPIAUCSL,2015-06-30,Index 1982-1984=100,11,11,100.000000,0.133545,0.323,Compared
+CPIAUCSL,2020-06-30,Index 1982-1984=100,11,11,100.000000,0.165000,0.307,Compared
+CPIAUCSL,2025-06-30,Index 1982-1984=100,11,11,100.000000,0.071636,0.170,Compared
+CPIAUCSL,All sampled dates,Index 1982-1984=100,66,60,90.909091,0.154061,0.500,Compared (6/6 snapshots queryable with latest data)
+UNRATE,2000-06-30,Percent,11,4,36.363636,0.036364,0.1,Compared
+UNRATE,2005-06-30,Percent,11,1,9.090909,0.009091,0.1,Compared
+UNRATE,2010-06-30,Percent,11,9,81.818182,0.090909,0.2,Compared
+UNRATE,2015-06-30,Percent,11,2,18.181818,0.018182,0.1,Compared
+UNRATE,2020-06-30,Percent,11,5,45.454545,0.045455,0.1,Compared
+UNRATE,2025-06-30,Percent,11,2,18.181818,0.018182,0.1,Compared
+UNRATE,All sampled dates,Percent,66,23,34.848485,0.036364,0.2,Compared (6/6 snapshots queryable with latest data)
+FEDFUNDS,2000-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+FEDFUNDS,2005-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+FEDFUNDS,2010-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+FEDFUNDS,2015-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+FEDFUNDS,2020-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+FEDFUNDS,2025-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+FEDFUNDS,All sampled dates,Percent,66,0,0.000000,0.000000,0.00,Compared (6/6 snapshots queryable with latest data)
+GS10,2000-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+GS10,2005-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+GS10,2010-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+GS10,2015-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+GS10,2020-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+GS10,2025-06-30,Percent,11,0,0.000000,0.000000,0.00,Compared
+GS10,All sampled dates,Percent,66,0,0.000000,0.000000,0.00,Compared (6/6 snapshots queryable with latest data)

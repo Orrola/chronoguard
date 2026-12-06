@@ -1,0 +1,10 @@
+{
+  "source": "https://cloud.google.com/model-garden/pricing",
+  "retrieved_on": "2026-12-06",
+  "model": "gemini-3.5-flash",
+  "location": "global",
+  "service_tier": "standard on-demand",
+  "input_usd_per_million": 1.50,
+  "output_usd_per_million": 9.00,
+  "thinking_treatment": "Add provider-reported thinking tokens to output tokens at the output rate. Standard uncached text rates only. Estimates exclude discounts, credits, and items missing usage metadata; they are not billing records."
+}

@@ -1,0 +1,302 @@
+{
+  "generated_at": "2026-12-06T04:02:13.181798+00:00",
+  "model": {
+    "method": "OLS with intercept via numpy.linalg.lstsq, rcond=None",
+    "numpy_version": "2.5.5",
+    "features_in_order": [
+      "gdp_growth",
+      "inflation_yoy",
+      "unemployment_rate",
+      "federal_funds_rate"
+    ],
+    "maximum_design_condition_number": 67108864.0,
+    "design_requirement": "All five columns must have full numerical rank in each model used for a fold."
+  },
+  "training_strategy": {
+    "initial_rows": 24,
+    "first_evaluation": "2021-03-31",
+    "last_evaluation": "2025-09-30",
+    "expected_evaluations": 19,
+    "minimum_training": 20,
+    "timing": "Calendar quarter-end, end-of-day, inclusive at the date level.",
+    "row_selection": "Only earlier aligned cutoffs with all three target months released and valid in the current historical snapshot.",
+    "feature_vintages": "Use each row's original features from its aligned dataset version.",
+    "label_vintages": "Use monthly GS10 values in one historical snapshot per fold. Average all three months.",
+    "evaluation_outcome": "Use the shared latest realized GS10 mean for each next-quarter evaluation outcome.",
+    "fold_policy": "Include a fold only when every model is fitted successfully using the same eligible rows and labels."
+  },
+  "metric_definitions": {
+    "rmse": "Square root of mean squared prediction error.",
+    "mae": "Mean absolute prediction error.",
+    "r_squared": "1 - SSE/SST, with SST centered on the common held-out outcome mean. Undefined if SST is zero.",
+    "mean_signed_error": "Mean prediction minus actual.",
+    "predictions": "Successful common held-out rows.",
+    "comparison": "Signed is first minus second. Absolute is abs(signed). Relative percent is 100 times signed / abs(second), undefined for zero or missing denominator."
+  },
+  "data_sources": {
+    "source_sha256": {
+      "naive_aligned.csv": "434db2f68c31c3d078487d08ad703e480158600093d98ca2764a358b95d97b4d",
+      "lag_adjusted_aligned.csv": "4d79e0c76fdfa0f515bf66e22afb02e42967cf67f71c5f3580d69dbf2ca391a5",
+      "point_in_time_aligned.csv": "d4f8bb1cfb716407fdf81aee926e639dc5380165467ba1673b2fbcef85b75239",
+      "feature_provenance.csv": "044244c8e7d90f1c4a4877ab5da0bf0c1f95f41ad2731ee1a1f15430e5cb48f1",
+      "target_provenance.csv": "e03b54cc6f7c89388a6360d9dc80d696c6fa503ad9cefd3d5f423ad8afabdd68",
+      "build_manifest.json": "9d67daf823cfd9f11dc4d2b8cc4aec84e8e86dadb8724520bfcfa990eab3d0d1"
+    },
+    "historical_target_series": "GS10",
+    "historical_target_endpoint": "/fred/series/observations",
+    "initial_release_semantics": "FRED output_type=4 returns first releases only. The stored end date alone is not proof of a complete revision history.",
+    "initial_release_documentation": "https://alfred.stlouisfed.org/help/downloaddata#outputformats",
+    "api_http_request_attempts": 38,
+    "historical_snapshot_requests": 19,
+    "successful_historical_snapshots": 19,
+    "historical_feature_snapshot_requests": 0,
+    "snapshots": [
+      {
+        "evaluation_cutoff": "2021-03-31",
+        "retrieved_at": "2026-12-06T04:02:02.314870+00:00",
+        "observation_count": 71
+      },
+      {
+        "evaluation_cutoff": "2021-06-30",
+        "retrieved_at": "2026-12-06T04:02:02.752166+00:00",
+        "observation_count": 74
+      },
+      {
+        "evaluation_cutoff": "2021-09-30",
+        "retrieved_at": "2026-12-06T04:02:03.135027+00:00",
+        "observation_count": 77
+      },
+      {
+        "evaluation_cutoff": "2021-12-31",
+        "retrieved_at": "2026-12-06T04:02:03.762763+00:00",
+        "observation_count": 80
+      },
+      {
+        "evaluation_cutoff": "2022-03-31",
+        "retrieved_at": "2026-12-06T04:02:04.194494+00:00",
+        "observation_count": 83
+      },
+      {
+        "evaluation_cutoff": "2022-06-30",
+        "retrieved_at": "2026-12-06T04:02:04.596189+00:00",
+        "observation_count": 86
+      },
+      {
+        "evaluation_cutoff": "2022-09-30",
+        "retrieved_at": "2026-12-06T04:02:05.018847+00:00",
+        "observation_count": 89
+      },
+      {
+        "evaluation_cutoff": "2022-12-31",
+        "retrieved_at": "2026-12-06T04:02:05.860379+00:00",
+        "observation_count": 92
+      },
+      {
+        "evaluation_cutoff": "2023-03-31",
+        "retrieved_at": "2026-12-06T04:02:06.274071+00:00",
+        "observation_count": 95
+      },
+      {
+        "evaluation_cutoff": "2023-06-30",
+        "retrieved_at": "2026-12-06T04:02:06.689948+00:00",
+        "observation_count": 98
+      },
+      {
+        "evaluation_cutoff": "2023-09-30",
+        "retrieved_at": "2026-12-06T04:02:07.135126+00:00",
+        "observation_count": 101
+      },
+      {
+        "evaluation_cutoff": "2023-12-31",
+        "retrieved_at": "2026-12-06T04:02:07.539125+00:00",
+        "observation_count": 104
+      },
+      {
+        "evaluation_cutoff": "2024-03-31",
+        "retrieved_at": "2026-12-06T04:02:07.953063+00:00",
+        "observation_count": 107
+      },
+      {
+        "evaluation_cutoff": "2024-06-30",
+        "retrieved_at": "2026-12-06T04:02:08.408477+00:00",
+        "observation_count": 110
+      },
+      {
+        "evaluation_cutoff": "2024-09-30",
+        "retrieved_at": "2026-12-06T04:02:08.861899+00:00",
+        "observation_count": 113
+      },
+      {
+        "evaluation_cutoff": "2024-12-31",
+        "retrieved_at": "2026-12-06T04:02:09.489220+00:00",
+        "observation_count": 116
+      },
+      {
+        "evaluation_cutoff": "2025-03-31",
+        "retrieved_at": "2026-12-06T04:02:10.621400+00:00",
+        "observation_count": 119
+      },
+      {
+        "evaluation_cutoff": "2025-06-30",
+        "retrieved_at": "2026-12-06T04:02:11.585214+00:00",
+        "observation_count": 122
+      },
+      {
+        "evaluation_cutoff": "2025-09-30",
+        "retrieved_at": "2026-12-06T04:02:12.635551+00:00",
+        "observation_count": 125
+      }
+    ]
+  },
+  "training_label_validation": {
+    "stored_target_components": 129,
+    "stored_initial_values_equal_to_realized": 129,
+    "stored_initial_intervals_ending_9999_12_31": 129,
+    "historical_component_uses": 1824,
+    "historical_component_uses_different_from_realized": 0
+  },
+  "training_exclusions": {
+    "A target component was first recorded after the training cutoff.": 19
+  },
+  "folds": [
+    {
+      "forecast_cutoff": "2021-03-31",
+      "historical_candidate_rows": 24,
+      "eligible_training_rows": 23,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2021-06-30",
+      "historical_candidate_rows": 25,
+      "eligible_training_rows": 24,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2021-09-30",
+      "historical_candidate_rows": 26,
+      "eligible_training_rows": 25,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2021-12-31",
+      "historical_candidate_rows": 27,
+      "eligible_training_rows": 26,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2022-03-31",
+      "historical_candidate_rows": 28,
+      "eligible_training_rows": 27,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2022-06-30",
+      "historical_candidate_rows": 29,
+      "eligible_training_rows": 28,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2022-09-30",
+      "historical_candidate_rows": 30,
+      "eligible_training_rows": 29,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2022-12-31",
+      "historical_candidate_rows": 31,
+      "eligible_training_rows": 30,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2023-03-31",
+      "historical_candidate_rows": 32,
+      "eligible_training_rows": 31,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2023-06-30",
+      "historical_candidate_rows": 33,
+      "eligible_training_rows": 32,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2023-09-30",
+      "historical_candidate_rows": 34,
+      "eligible_training_rows": 33,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2023-12-31",
+      "historical_candidate_rows": 35,
+      "eligible_training_rows": 34,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2024-03-31",
+      "historical_candidate_rows": 36,
+      "eligible_training_rows": 35,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2024-06-30",
+      "historical_candidate_rows": 37,
+      "eligible_training_rows": 36,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2024-09-30",
+      "historical_candidate_rows": 38,
+      "eligible_training_rows": 37,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2024-12-31",
+      "historical_candidate_rows": 39,
+      "eligible_training_rows": 38,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2025-03-31",
+      "historical_candidate_rows": 40,
+      "eligible_training_rows": 39,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2025-06-30",
+      "historical_candidate_rows": 41,
+      "eligible_training_rows": 40,
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "forecast_cutoff": "2025-09-30",
+      "historical_candidate_rows": 42,
+      "eligible_training_rows": 41,
+      "included": true,
+      "exclusion_reason": null
+    }
+  ],
+  "limitations": [
+    "There are few held-out quarters. Expanding training windows overlap and quarterly errors may be serially dependent.",
+    "Held-out R-squared centers on the evaluation outcomes and is not an operational benchmark comparison.",
+    "Paired performance differences describe this design and do not identify independent causal effects.",
+    "Availability uses ALFRED date-level evidence. Intraday availability is outside scope."
+  ]
+}

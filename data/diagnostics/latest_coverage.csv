@@ -1,0 +1,6 @@
+series_id,window_start,window_end,first_valid_date,first_valid_value,last_valid_date,last_valid_value,expected_periods,total_observations,valid_observations,missing_values,missing_value_dates,absent_periods,absent_period_dates,coverage_limitations
+A191RL1Q225SBEA,1990-01-01,2025-12-31,1990-01-01,4.4,2025-10-01,0.2,144,144,144,0,,0,,None in latest window
+CPIAUCSL,1990-01-01,2025-12-31,1990-01-01,127.5,2025-12-01,326.031,432,432,431,1,2025-10-01,0,,"1 missing values, 0 absent periods"
+UNRATE,1990-01-01,2025-12-31,1990-01-01,5.4,2025-12-01,4.4,432,432,431,1,2025-10-01,0,,"1 missing values, 0 absent periods"
+FEDFUNDS,1990-01-01,2025-12-31,1990-01-01,8.23,2025-12-01,3.72,432,432,432,0,,0,,None in latest window
+GS10,1990-01-01,2025-12-31,1990-01-01,8.21,2025-12-01,4.14,432,432,432,0,,0,,None in latest window

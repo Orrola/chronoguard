@@ -1,0 +1,2754 @@
+{
+  "configuration": {
+    "model": "gemini-3.5-flash",
+    "location": "global",
+    "authentication": "Vertex AI ADC",
+    "gold_sha256": "dc0d24adb62345eb8a3a7da2647f1ac1a00af5946be34babe7509151e2167450",
+    "started_at": "2026-12-06T18:36:52.585556+00:00"
+  },
+  "cases": [
+    {
+      "id": "A03",
+      "started_at": "2026-12-06T18:36:52.585765+00:00",
+      "passed": false,
+      "error_type": "TypeError",
+      "checks": {
+        "verified_execution": false
+      },
+      "duration_seconds": 15.672688084014226
+    },
+    {
+      "id": "A06",
+      "started_at": "2026-12-06T18:37:08.258504+00:00",
+      "report": {
+        "status": "completed",
+        "objective": [
+          "availability",
+          "revision"
+        ],
+        "forecast_cutoff": null,
+        "resolved_indicators": [
+          {
+            "feature_index": 0,
+            "feature": "Real GDP growth",
+            "series_id": "A191RL1Q225SBEA",
+            "title": "Real Gross Domestic Product",
+            "units": "Percent Change from Preceding Period",
+            "frequency": "Quarterly",
+            "seasonal_adjustment": "Seasonally Adjusted Annual Rate",
+            "retrieved_at": "2026-12-06T18:37:08.441077+00:00",
+            "source": "/fred/series",
+            "usage": "proposed"
+          }
+        ],
+        "features": [
+          {
+            "feature_index": 0,
+            "historical_availability": "see_schedule_rows",
+            "feature_eligibility": "see_schedule_rows",
+            "revision_exposure": "see_schedule_rows",
+            "availability_findings": [],
+            "revision_findings": [],
+            "actual_leakage_status": "POTENTIAL_RISK",
+            "recommended_eligible_alternatives": [],
+            "recommended_historical_vintages": [],
+            "publication_lag": [],
+            "risks": {
+              "R01": {
+                "definition": {
+                  "risk_id": "R01",
+                  "name": "Publication Lag Risk",
+                  "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+                  "specialist": "availability",
+                  "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+                  "required_evidence": [
+                    "as_of_observation",
+                    "reference_period",
+                    "forecast_cutoff",
+                    "first_recorded_release_when_known"
+                  ],
+                  "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+                  "comparison": [
+                    "naive",
+                    "lag_adjusted"
+                  ]
+                },
+                "status": "INSUFFICIENT_EVIDENCE",
+                "feature_index": 0,
+                "examined_observation_dates": [
+                  "2023-10-01",
+                  "2024-01-01",
+                  "2024-04-01"
+                ],
+                "examined_forecast_cutoffs": [
+                  "2024-02-14",
+                  "2024-05-15",
+                  "2024-08-14"
+                ],
+                "evidence_ids": [
+                  "83c514f039cc-1",
+                  "83c514f039cc-2",
+                  "83c514f039cc-3",
+                  "83c514f039cc-4",
+                  "83c514f039cc-5",
+                  "83c514f039cc-6"
+                ],
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "examined_status": "INSUFFICIENT_EVIDENCE",
+                "requested_count": 3,
+                "examined_count": 3,
+                "unexamined_schedule_identities": [],
+                "unresolved_schedule_identities": [
+                  "0:2023-10-01",
+                  "0:2024-01-01",
+                  "0:2024-04-01"
+                ]
+              },
+              "R02": {
+                "definition": {
+                  "risk_id": "R02",
+                  "name": "Data Revision Risk",
+                  "definition": "A feature version was unavailable by the historical forecast cutoff.",
+                  "specialist": "revision",
+                  "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+                  "required_evidence": [
+                    "as_of_observation",
+                    "comparison_version",
+                    "matching_observation_date",
+                    "reported_usage_for_confirmation"
+                  ],
+                  "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+                  "comparison": [
+                    "lag_adjusted",
+                    "point_in_time"
+                  ]
+                },
+                "status": "POTENTIAL_RISK",
+                "feature_index": 0,
+                "examined_observation_dates": [
+                  "2023-10-01",
+                  "2024-01-01",
+                  "2024-04-01"
+                ],
+                "examined_forecast_cutoffs": [
+                  "2024-02-14",
+                  "2024-05-15",
+                  "2024-08-14"
+                ],
+                "evidence_ids": [
+                  "314b53783419-1",
+                  "314b53783419-2",
+                  "314b53783419-3",
+                  "314b53783419-4",
+                  "314b53783419-5",
+                  "314b53783419-6"
+                ],
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                  "A latest value equal to the as-of value does not rule out intermediate revisions."
+                ],
+                "examined_status": "POTENTIAL_RISK",
+                "requested_count": 3,
+                "examined_count": 3,
+                "unexamined_schedule_identities": [],
+                "unresolved_schedule_identities": []
+              }
+            },
+            "usage_status_by_dimension": {
+              "availability": "INSUFFICIENT_EVIDENCE",
+              "revision": "POTENTIAL_RISK"
+            },
+            "usage_scope_by_dimension": {
+              "availability": "examined_custom_observations",
+              "revision": "examined_custom_observations"
+            },
+            "scope_note": "Eligibility covers examined dates. Actual-usage conclusions cover only verified dates and dimensions."
+          }
+        ],
+        "model_impact": [],
+        "evidence_ids": [
+          "83c514f039cc-1",
+          "314b53783419-1",
+          "83c514f039cc-2",
+          "83c514f039cc-3",
+          "83c514f039cc-4",
+          "83c514f039cc-5",
+          "83c514f039cc-6",
+          "314b53783419-2",
+          "314b53783419-3",
+          "314b53783419-4",
+          "314b53783419-5",
+          "314b53783419-6"
+        ],
+        "limitations": [
+          "Findings apply to the observations and dimensions explicitly examined.",
+          "ALFRED first recorded availability is archival evidence.",
+          "The supported canonical demo identifiers describe U.S. macroeconomic series."
+        ],
+        "clarification": [],
+        "series_options": [],
+        "execution": {
+          "started_at": "2026-12-06T18:37:08.258818+00:00",
+          "finished_at": "2026-12-06T18:37:18.009927+00:00",
+          "duration_seconds": 9.751109,
+          "tool_calls_charged": 6,
+          "specialist_invocations_reserved": 2,
+          "follow_ups": 0,
+          "routing": [
+            {
+              "roles": [
+                "availability",
+                "revision"
+              ],
+              "feature_indices": [
+                0
+              ],
+              "focus": "general",
+              "follow_up": false,
+              "impact_topic": null,
+              "parallel_requested": true
+            }
+          ],
+          "token_usage_by_agent": {
+            "Lead Agent": {
+              "input_tokens": 2683,
+              "output_tokens": 77,
+              "thinking_tokens": 428,
+              "total_tokens": 3188
+            },
+            "Availability Auditor": {
+              "input_tokens": 587,
+              "output_tokens": 43,
+              "thinking_tokens": 328,
+              "total_tokens": 958
+            },
+            "Revision Auditor": {
+              "input_tokens": 610,
+              "output_tokens": 44,
+              "thinking_tokens": 101,
+              "total_tokens": 755
+            }
+          },
+          "fred_http_requests": 11,
+          "agent_executions": [
+            {
+              "id": "d19763d4d74d4311b6e47a85ee47172c",
+              "role": "availability",
+              "features": [
+                0
+              ],
+              "started_at": "2026-12-06T18:37:11.008413+00:00",
+              "finished_at": "2026-12-06T18:37:15.512270+00:00",
+              "duration_seconds": 4.503874374990119,
+              "status": "completed",
+              "fred_http_requests": 2
+            },
+            {
+              "id": "9ec8b6164b624801a5571fe485499639",
+              "role": "revision",
+              "features": [
+                0
+              ],
+              "started_at": "2026-12-06T18:37:11.008587+00:00",
+              "finished_at": "2026-12-06T18:37:15.006296+00:00",
+              "duration_seconds": 3.9977299999736715,
+              "status": "completed",
+              "fred_http_requests": 8
+            }
+          ]
+        },
+        "run_id": "18bc6f4b4db7489da9822fda66578f5c",
+        "configuration": {
+          "mode": "custom",
+          "granularity": "historical_schedule",
+          "depth": "quick_check",
+          "dimensions": [
+            "availability",
+            "revision"
+          ],
+          "validation_status": "verified",
+          "historical_schedule": {
+            "start_period": "2023-10-01",
+            "end_period": "2024-04-01",
+            "frequency": "quarterly",
+            "offset_days": 45
+          },
+          "query_plan": {
+            "cutoffs": 3,
+            "feature_cutoff_pairs": 3,
+            "estimated_http_requests": 16,
+            "maximum_http_requests": 120,
+            "accepted": true
+          },
+          "feature_inputs": [
+            {
+              "index": 0,
+              "name": "Real GDP growth",
+              "series_id": "A191RL1Q225SBEA",
+              "observation_start": null,
+              "observation_end": null,
+              "usage": "proposed",
+              "reported_vintage": null,
+              "reported_values": [],
+              "comparison_vintage": null,
+              "demo_version": null,
+              "measurement": null
+            }
+          ]
+        },
+        "schedule": [
+          {
+            "identity": "0:2023-10-01",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_date": "2023-10-01",
+            "observation_period": "2023 Q4",
+            "reference_start": "2023-10-01",
+            "reference_end": "2023-12-31",
+            "forecast_cutoff": "2024-02-14",
+            "mapping": "native_period_start"
+          },
+          {
+            "identity": "0:2024-01-01",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_date": "2024-01-01",
+            "observation_period": "2024 Q1",
+            "reference_start": "2024-01-01",
+            "reference_end": "2024-03-31",
+            "forecast_cutoff": "2024-05-15",
+            "mapping": "native_period_start"
+          },
+          {
+            "identity": "0:2024-04-01",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_date": "2024-04-01",
+            "observation_period": "2024 Q2",
+            "reference_start": "2024-04-01",
+            "reference_end": "2024-06-30",
+            "forecast_cutoff": "2024-08-14",
+            "mapping": "native_period_start"
+          }
+        ],
+        "historical_results": [
+          {
+            "role": "availability",
+            "status": "completed",
+            "rows": [
+              {
+                "schedule": {
+                  "identity": "0:2023-10-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2023-10-01",
+                  "observation_period": "2023 Q4",
+                  "reference_start": "2023-10-01",
+                  "reference_end": "2023-12-31",
+                  "forecast_cutoff": "2024-02-14",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": "2024-01-25",
+                "publication_lag_days": 25,
+                "point_in_time_value": "3.3",
+                "comparison_value": null,
+                "comparison_vintage": null,
+                "comparison_lookup_status": "not_assessed",
+                "comparison_possible": null,
+                "reported_revision_provenance": null,
+                "signed_difference": null,
+                "absolute_difference": null,
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2023-10-01",
+                  "forecast_cutoff": "2024-02-14",
+                  "value": "3.3",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-02-14",
+                  "evidence_id": "83c514f039cc-1"
+                },
+                "evidence_ids": [
+                  "83c514f039cc-1",
+                  "83c514f039cc-2"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R01",
+                    "name": "Publication Lag Risk",
+                    "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+                    "specialist": "availability",
+                    "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "reference_period",
+                      "forecast_cutoff",
+                      "first_recorded_release_when_known"
+                    ],
+                    "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+                    "comparison": [
+                      "naive",
+                      "lag_adjusted"
+                    ]
+                  },
+                  "status": "INSUFFICIENT_EVIDENCE",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2023-10-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-02-14"
+                  ],
+                  "evidence_ids": [
+                    "83c514f039cc-1",
+                    "83c514f039cc-2"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                  ]
+                }
+              },
+              {
+                "schedule": {
+                  "identity": "0:2024-01-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2024-01-01",
+                  "observation_period": "2024 Q1",
+                  "reference_start": "2024-01-01",
+                  "reference_end": "2024-03-31",
+                  "forecast_cutoff": "2024-05-15",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": "2024-04-25",
+                "publication_lag_days": 25,
+                "point_in_time_value": "1.6",
+                "comparison_value": null,
+                "comparison_vintage": null,
+                "comparison_lookup_status": "not_assessed",
+                "comparison_possible": null,
+                "reported_revision_provenance": null,
+                "signed_difference": null,
+                "absolute_difference": null,
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2024-01-01",
+                  "forecast_cutoff": "2024-05-15",
+                  "value": "1.6",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-05-15",
+                  "evidence_id": "83c514f039cc-3"
+                },
+                "evidence_ids": [
+                  "83c514f039cc-3",
+                  "83c514f039cc-4"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R01",
+                    "name": "Publication Lag Risk",
+                    "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+                    "specialist": "availability",
+                    "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "reference_period",
+                      "forecast_cutoff",
+                      "first_recorded_release_when_known"
+                    ],
+                    "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+                    "comparison": [
+                      "naive",
+                      "lag_adjusted"
+                    ]
+                  },
+                  "status": "INSUFFICIENT_EVIDENCE",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2024-01-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-05-15"
+                  ],
+                  "evidence_ids": [
+                    "83c514f039cc-3",
+                    "83c514f039cc-4"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                  ]
+                }
+              },
+              {
+                "schedule": {
+                  "identity": "0:2024-04-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2024-04-01",
+                  "observation_period": "2024 Q2",
+                  "reference_start": "2024-04-01",
+                  "reference_end": "2024-06-30",
+                  "forecast_cutoff": "2024-08-14",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": "2024-07-25",
+                "publication_lag_days": 25,
+                "point_in_time_value": "2.8",
+                "comparison_value": null,
+                "comparison_vintage": null,
+                "comparison_lookup_status": "not_assessed",
+                "comparison_possible": null,
+                "reported_revision_provenance": null,
+                "signed_difference": null,
+                "absolute_difference": null,
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2024-04-01",
+                  "forecast_cutoff": "2024-08-14",
+                  "value": "2.8",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-08-14",
+                  "evidence_id": "83c514f039cc-5"
+                },
+                "evidence_ids": [
+                  "83c514f039cc-5",
+                  "83c514f039cc-6"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R01",
+                    "name": "Publication Lag Risk",
+                    "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+                    "specialist": "availability",
+                    "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "reference_period",
+                      "forecast_cutoff",
+                      "first_recorded_release_when_known"
+                    ],
+                    "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+                    "comparison": [
+                      "naive",
+                      "lag_adjusted"
+                    ]
+                  },
+                  "status": "INSUFFICIENT_EVIDENCE",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2024-04-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-08-14"
+                  ],
+                  "evidence_ids": [
+                    "83c514f039cc-5",
+                    "83c514f039cc-6"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                  ]
+                }
+              }
+            ],
+            "summaries": {
+              "0": {
+                "series_id": "A191RL1Q225SBEA",
+                "statistics": {
+                  "requested": 3,
+                  "assessed": 3,
+                  "available": 3,
+                  "not_yet_available": 0,
+                  "explicit_missing": 0,
+                  "unknown_or_archive_unavailable": 0,
+                  "execution_failure": 0,
+                  "unexamined": 0,
+                  "historical_availability_rate": "1",
+                  "evidence_coverage_rate": "1",
+                  "availability_denominator": 3,
+                  "coverage_denominator": 3,
+                  "lag_sample_size": 3,
+                  "lag_mean_days": "25",
+                  "lag_median_days": 25,
+                  "lag_min_days": 25,
+                  "lag_max_days": 25,
+                  "lag_p95_days": 25,
+                  "lag_definition": "First recorded release minus reference period end; P95 uses nearest rank.",
+                  "limitation": "Historical availability does not guarantee future publication timing."
+                },
+                "evidence_ids": [
+                  "83c514f039cc-1",
+                  "83c514f039cc-2",
+                  "83c514f039cc-3",
+                  "83c514f039cc-4",
+                  "83c514f039cc-5",
+                  "83c514f039cc-6"
+                ]
+              }
+            },
+            "unexamined": []
+          },
+          {
+            "role": "revision",
+            "status": "completed",
+            "rows": [
+              {
+                "schedule": {
+                  "identity": "0:2023-10-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2023-10-01",
+                  "observation_period": "2023 Q4",
+                  "reference_start": "2023-10-01",
+                  "reference_end": "2023-12-31",
+                  "forecast_cutoff": "2024-02-14",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": null,
+                "publication_lag_days": null,
+                "point_in_time_value": "3.3",
+                "comparison_value": "3.6",
+                "comparison_vintage": null,
+                "comparison_lookup_status": "verified",
+                "comparison_possible": true,
+                "reported_revision_provenance": "not_verified",
+                "signed_difference": "0.3",
+                "absolute_difference": "0.3",
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2023-10-01",
+                  "forecast_cutoff": "2024-02-14",
+                  "value": "3.3",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-02-14",
+                  "evidence_id": "314b53783419-1"
+                },
+                "evidence_ids": [
+                  "314b53783419-1",
+                  "314b53783419-2"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R02",
+                    "name": "Data Revision Risk",
+                    "definition": "A feature version was unavailable by the historical forecast cutoff.",
+                    "specialist": "revision",
+                    "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "comparison_version",
+                      "matching_observation_date",
+                      "reported_usage_for_confirmation"
+                    ],
+                    "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+                    "comparison": [
+                      "lag_adjusted",
+                      "point_in_time"
+                    ]
+                  },
+                  "status": "POTENTIAL_RISK",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2023-10-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-02-14"
+                  ],
+                  "evidence_ids": [
+                    "314b53783419-1",
+                    "314b53783419-2"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                    "A latest value equal to the as-of value does not rule out intermediate revisions."
+                  ]
+                }
+              },
+              {
+                "schedule": {
+                  "identity": "0:2024-01-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2024-01-01",
+                  "observation_period": "2024 Q1",
+                  "reference_start": "2024-01-01",
+                  "reference_end": "2024-03-31",
+                  "forecast_cutoff": "2024-05-15",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": null,
+                "publication_lag_days": null,
+                "point_in_time_value": "1.6",
+                "comparison_value": "1.4",
+                "comparison_vintage": null,
+                "comparison_lookup_status": "verified",
+                "comparison_possible": true,
+                "reported_revision_provenance": "not_verified",
+                "signed_difference": "-0.2",
+                "absolute_difference": "0.2",
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2024-01-01",
+                  "forecast_cutoff": "2024-05-15",
+                  "value": "1.6",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-05-15",
+                  "evidence_id": "314b53783419-3"
+                },
+                "evidence_ids": [
+                  "314b53783419-3",
+                  "314b53783419-4"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R02",
+                    "name": "Data Revision Risk",
+                    "definition": "A feature version was unavailable by the historical forecast cutoff.",
+                    "specialist": "revision",
+                    "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "comparison_version",
+                      "matching_observation_date",
+                      "reported_usage_for_confirmation"
+                    ],
+                    "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+                    "comparison": [
+                      "lag_adjusted",
+                      "point_in_time"
+                    ]
+                  },
+                  "status": "POTENTIAL_RISK",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2024-01-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-05-15"
+                  ],
+                  "evidence_ids": [
+                    "314b53783419-3",
+                    "314b53783419-4"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                    "A latest value equal to the as-of value does not rule out intermediate revisions."
+                  ]
+                }
+              },
+              {
+                "schedule": {
+                  "identity": "0:2024-04-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2024-04-01",
+                  "observation_period": "2024 Q2",
+                  "reference_start": "2024-04-01",
+                  "reference_end": "2024-06-30",
+                  "forecast_cutoff": "2024-08-14",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": null,
+                "publication_lag_days": null,
+                "point_in_time_value": "2.8",
+                "comparison_value": "3.6",
+                "comparison_vintage": null,
+                "comparison_lookup_status": "verified",
+                "comparison_possible": true,
+                "reported_revision_provenance": "not_verified",
+                "signed_difference": "0.8",
+                "absolute_difference": "0.8",
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2024-04-01",
+                  "forecast_cutoff": "2024-08-14",
+                  "value": "2.8",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-08-14",
+                  "evidence_id": "314b53783419-5"
+                },
+                "evidence_ids": [
+                  "314b53783419-5",
+                  "314b53783419-6"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R02",
+                    "name": "Data Revision Risk",
+                    "definition": "A feature version was unavailable by the historical forecast cutoff.",
+                    "specialist": "revision",
+                    "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "comparison_version",
+                      "matching_observation_date",
+                      "reported_usage_for_confirmation"
+                    ],
+                    "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+                    "comparison": [
+                      "lag_adjusted",
+                      "point_in_time"
+                    ]
+                  },
+                  "status": "POTENTIAL_RISK",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2024-04-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-08-14"
+                  ],
+                  "evidence_ids": [
+                    "314b53783419-5",
+                    "314b53783419-6"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                    "A latest value equal to the as-of value does not rule out intermediate revisions."
+                  ]
+                }
+              }
+            ],
+            "summaries": {
+              "0": {
+                "series_id": "A191RL1Q225SBEA",
+                "statistics": {
+                  "requested": 3,
+                  "matched": 3,
+                  "changed": 3,
+                  "unchanged": 0,
+                  "difference_rate": "1",
+                  "upward_count": 2,
+                  "downward_count": 1,
+                  "upward_share": "0.6666666666666666666666666667",
+                  "downward_share": "0.3333333333333333333333333333",
+                  "directional_denominator": 3,
+                  "mean_absolute_difference": "0.4333333333333333333333333333",
+                  "median_absolute_difference": "0.3",
+                  "maximum_absolute_difference": "0.8",
+                  "mean_signed_difference": "0.3",
+                  "magnitude_units": "Percent Change from Preceding Period",
+                  "archive_coverage_rate": "1",
+                  "comparison_coverage_rate": "1",
+                  "successful_archive_queries": 3,
+                  "archive_query_coverage_rate": "1",
+                  "ascertainable_observations": 3,
+                  "unknown_availability": 0,
+                  "archive_unavailable": 0,
+                  "outside_coverage": 0,
+                  "archive_query_failures": 0,
+                  "unknown_or_unmatched": 0,
+                  "unexamined": 0,
+                  "limitation": "Endpoint differences are not a count of revision events or a probability of leakage. Magnitudes are withheld when units differ."
+                },
+                "evidence_ids": [
+                  "314b53783419-1",
+                  "314b53783419-2",
+                  "314b53783419-3",
+                  "314b53783419-4",
+                  "314b53783419-5",
+                  "314b53783419-6"
+                ]
+              }
+            },
+            "unexamined": []
+          }
+        ],
+        "unexamined": [
+          {
+            "role": "availability",
+            "schedule_identities": []
+          },
+          {
+            "role": "revision",
+            "schedule_identities": []
+          }
+        ],
+        "risk_registry": {
+          "R01": {
+            "risk_id": "R01",
+            "name": "Publication Lag Risk",
+            "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+            "specialist": "availability",
+            "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+            "required_evidence": [
+              "as_of_observation",
+              "reference_period",
+              "forecast_cutoff",
+              "first_recorded_release_when_known"
+            ],
+            "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+            "comparison": [
+              "naive",
+              "lag_adjusted"
+            ]
+          },
+          "R02": {
+            "risk_id": "R02",
+            "name": "Data Revision Risk",
+            "definition": "A feature version was unavailable by the historical forecast cutoff.",
+            "specialist": "revision",
+            "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+            "required_evidence": [
+              "as_of_observation",
+              "comparison_version",
+              "matching_observation_date",
+              "reported_usage_for_confirmation"
+            ],
+            "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+            "comparison": [
+              "lag_adjusted",
+              "point_in_time"
+            ]
+          }
+        },
+        "evidence_registry": {
+          "83c514f039cc-1": {
+            "evidence_id": "83c514f039cc-1",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2023-10-01"
+            ],
+            "forecast_cutoff": "2024-02-14",
+            "observed_values": [
+              "3.3"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-02-14",
+                "2024-02-14"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:13.047394+00:00",
+            "query_mode": "schedule_as_of",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2023-10-01",
+              "status": "available",
+              "requested_vintage": "2024-02-14",
+              "first_recorded_release": null
+            }
+          },
+          "83c514f039cc-2": {
+            "evidence_id": "83c514f039cc-2",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2023-10-01"
+            ],
+            "forecast_cutoff": "2024-02-14",
+            "observed_values": [
+              "3.3"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-01-25",
+                "2024-02-27"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:13.131457+00:00",
+            "query_mode": "schedule_initial_release",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2023-10-01",
+              "status": "verified",
+              "requested_vintage": null,
+              "first_recorded_release": "2024-01-25"
+            }
+          },
+          "83c514f039cc-3": {
+            "evidence_id": "83c514f039cc-3",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-01-01"
+            ],
+            "forecast_cutoff": "2024-05-15",
+            "observed_values": [
+              "1.6"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-05-15",
+                "2024-05-15"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:13.481689+00:00",
+            "query_mode": "schedule_as_of",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2024-01-01",
+              "status": "available",
+              "requested_vintage": "2024-05-15",
+              "first_recorded_release": null
+            }
+          },
+          "83c514f039cc-4": {
+            "evidence_id": "83c514f039cc-4",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-01-01"
+            ],
+            "forecast_cutoff": "2024-05-15",
+            "observed_values": [
+              "1.6"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-04-25",
+                "2024-05-29"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:13.131457+00:00",
+            "query_mode": "schedule_initial_release",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2024-01-01",
+              "status": "verified",
+              "requested_vintage": null,
+              "first_recorded_release": "2024-04-25"
+            }
+          },
+          "83c514f039cc-5": {
+            "evidence_id": "83c514f039cc-5",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-04-01"
+            ],
+            "forecast_cutoff": "2024-08-14",
+            "observed_values": [
+              "2.8"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-08-14",
+                "2024-08-14"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:13.928770+00:00",
+            "query_mode": "schedule_as_of",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2024-04-01",
+              "status": "available",
+              "requested_vintage": "2024-08-14",
+              "first_recorded_release": null
+            }
+          },
+          "83c514f039cc-6": {
+            "evidence_id": "83c514f039cc-6",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-04-01"
+            ],
+            "forecast_cutoff": "2024-08-14",
+            "observed_values": [
+              "2.8"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-07-25",
+                "2024-08-28"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:13.131457+00:00",
+            "query_mode": "schedule_initial_release",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2024-04-01",
+              "status": "verified",
+              "requested_vintage": null,
+              "first_recorded_release": "2024-07-25"
+            }
+          },
+          "314b53783419-1": {
+            "evidence_id": "314b53783419-1",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2023-10-01"
+            ],
+            "forecast_cutoff": "2024-02-14",
+            "observed_values": [
+              "3.3"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-02-14",
+                "2024-02-14"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:13.047394+00:00",
+            "query_mode": "schedule_as_of",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2023-10-01",
+              "status": "available",
+              "requested_vintage": "2024-02-14",
+              "first_recorded_release": null
+            }
+          },
+          "314b53783419-2": {
+            "evidence_id": "314b53783419-2",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2023-10-01"
+            ],
+            "forecast_cutoff": "2024-02-14",
+            "observed_values": [
+              "3.6"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2026-12-06",
+                "2026-12-06"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:12.671627+00:00",
+            "query_mode": "schedule_comparison",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2023-10-01",
+              "status": "verified",
+              "requested_vintage": null,
+              "first_recorded_release": null
+            }
+          },
+          "314b53783419-3": {
+            "evidence_id": "314b53783419-3",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-01-01"
+            ],
+            "forecast_cutoff": "2024-05-15",
+            "observed_values": [
+              "1.6"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-05-15",
+                "2024-05-15"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:13.481689+00:00",
+            "query_mode": "schedule_as_of",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2024-01-01",
+              "status": "available",
+              "requested_vintage": "2024-05-15",
+              "first_recorded_release": null
+            }
+          },
+          "314b53783419-4": {
+            "evidence_id": "314b53783419-4",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-01-01"
+            ],
+            "forecast_cutoff": "2024-05-15",
+            "observed_values": [
+              "1.4"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2026-12-06",
+                "2026-12-06"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:12.671627+00:00",
+            "query_mode": "schedule_comparison",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2024-01-01",
+              "status": "verified",
+              "requested_vintage": null,
+              "first_recorded_release": null
+            }
+          },
+          "314b53783419-5": {
+            "evidence_id": "314b53783419-5",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-04-01"
+            ],
+            "forecast_cutoff": "2024-08-14",
+            "observed_values": [
+              "2.8"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-08-14",
+                "2024-08-14"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:13.928770+00:00",
+            "query_mode": "schedule_as_of",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2024-04-01",
+              "status": "available",
+              "requested_vintage": "2024-08-14",
+              "first_recorded_release": null
+            }
+          },
+          "314b53783419-6": {
+            "evidence_id": "314b53783419-6",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-04-01"
+            ],
+            "forecast_cutoff": "2024-08-14",
+            "observed_values": [
+              "3.6"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2026-12-06",
+                "2026-12-06"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:37:12.671627+00:00",
+            "query_mode": "schedule_comparison",
+            "limitations": [
+              "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+            ],
+            "details": {
+              "schedule_identity": "0:2024-04-01",
+              "status": "verified",
+              "requested_vintage": null,
+              "first_recorded_release": null
+            }
+          }
+        }
+      },
+      "catalog_checks": null,
+      "checks": {
+        "all_evidence_references_resolve": true,
+        "fixed_risk_registry": true,
+        "completed": true,
+        "deterministic_complete_schedule": true,
+        "same_pair_coverage": true,
+        "availability_statistics": true,
+        "matched_signed_revision": true,
+        "genuine_overlap": true,
+        "cutoff_snapshot_reuse": true
+      },
+      "passed": true,
+      "llm_calls": 2,
+      "lead_tool_calls": [
+        {
+          "name": "run_parallel_audit",
+          "arguments": {
+            "focus": "general",
+            "feature_indices": [
+              0
+            ]
+          },
+          "evidence_ids": [
+            "83c514f039cc-1",
+            "314b53783419-1"
+          ],
+          "error": null,
+          "duration_seconds": 4.505619083996862
+        },
+        {
+          "name": "submit_report",
+          "arguments": {
+            "clarification_fields": [],
+            "evidence_ids": [
+              "83c514f039cc-1",
+              "314b53783419-1"
+            ]
+          },
+          "evidence_ids": [
+            "83c514f039cc-1",
+            "314b53783419-1"
+          ],
+          "error": null,
+          "duration_seconds": 0.00011533399811014533
+        }
+      ],
+      "specialists": [
+        {
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "role": "availability",
+          "feature_indices": [
+            0
+          ],
+          "started_at": "2026-12-06T18:37:11.008413+00:00",
+          "finished_at": "2026-12-06T18:37:15.512270+00:00",
+          "duration_seconds": 4.503874374990119,
+          "api_requests": 2,
+          "result": {
+            "agent_name": "Availability Auditor",
+            "model": "gemini-3.5-flash",
+            "status": "completed",
+            "llm_calls": 2,
+            "tool_calls": [
+              {
+                "name": "investigate_schedule",
+                "arguments": {},
+                "evidence_ids": [
+                  "83c514f039cc-1"
+                ],
+                "error": null,
+                "duration_seconds": 1.2255567499960307
+              },
+              {
+                "name": "submit_historical",
+                "arguments": {
+                  "batch_evidence_id": "83c514f039cc-1"
+                },
+                "evidence_ids": [
+                  "83c514f039cc-1"
+                ],
+                "error": null,
+                "duration_seconds": 1.7999991541728377e-05
+              }
+            ],
+            "token_usage": {
+              "input_tokens": 587,
+              "output_tokens": 43,
+              "thinking_tokens": 328,
+              "total_tokens": 958
+            },
+            "findings": [],
+            "evidence": [
+              {
+                "evidence_id": "83c514f039cc-1",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2023-10-01"
+                ],
+                "forecast_cutoff": "2024-02-14",
+                "observed_values": [
+                  "3.3"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-02-14",
+                    "2024-02-14"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:13.047394+00:00",
+                "query_mode": "schedule_as_of",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2023-10-01",
+                  "status": "available",
+                  "requested_vintage": "2024-02-14",
+                  "first_recorded_release": null
+                }
+              },
+              {
+                "evidence_id": "83c514f039cc-2",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2023-10-01"
+                ],
+                "forecast_cutoff": "2024-02-14",
+                "observed_values": [
+                  "3.3"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-01-25",
+                    "2024-02-27"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:13.131457+00:00",
+                "query_mode": "schedule_initial_release",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2023-10-01",
+                  "status": "verified",
+                  "requested_vintage": null,
+                  "first_recorded_release": "2024-01-25"
+                }
+              },
+              {
+                "evidence_id": "83c514f039cc-3",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-01-01"
+                ],
+                "forecast_cutoff": "2024-05-15",
+                "observed_values": [
+                  "1.6"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-05-15",
+                    "2024-05-15"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:13.481689+00:00",
+                "query_mode": "schedule_as_of",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2024-01-01",
+                  "status": "available",
+                  "requested_vintage": "2024-05-15",
+                  "first_recorded_release": null
+                }
+              },
+              {
+                "evidence_id": "83c514f039cc-4",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-01-01"
+                ],
+                "forecast_cutoff": "2024-05-15",
+                "observed_values": [
+                  "1.6"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-04-25",
+                    "2024-05-29"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:13.131457+00:00",
+                "query_mode": "schedule_initial_release",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2024-01-01",
+                  "status": "verified",
+                  "requested_vintage": null,
+                  "first_recorded_release": "2024-04-25"
+                }
+              },
+              {
+                "evidence_id": "83c514f039cc-5",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-04-01"
+                ],
+                "forecast_cutoff": "2024-08-14",
+                "observed_values": [
+                  "2.8"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-08-14",
+                    "2024-08-14"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:13.928770+00:00",
+                "query_mode": "schedule_as_of",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2024-04-01",
+                  "status": "available",
+                  "requested_vintage": "2024-08-14",
+                  "first_recorded_release": null
+                }
+              },
+              {
+                "evidence_id": "83c514f039cc-6",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-04-01"
+                ],
+                "forecast_cutoff": "2024-08-14",
+                "observed_values": [
+                  "2.8"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-07-25",
+                    "2024-08-28"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:13.131457+00:00",
+                "query_mode": "schedule_initial_release",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2024-04-01",
+                  "status": "verified",
+                  "requested_vintage": null,
+                  "first_recorded_release": "2024-07-25"
+                }
+              }
+            ],
+            "errors": [],
+            "rows": [
+              {
+                "schedule": {
+                  "identity": "0:2023-10-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2023-10-01",
+                  "observation_period": "2023 Q4",
+                  "reference_start": "2023-10-01",
+                  "reference_end": "2023-12-31",
+                  "forecast_cutoff": "2024-02-14",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": "2024-01-25",
+                "publication_lag_days": 25,
+                "point_in_time_value": "3.3",
+                "comparison_value": null,
+                "comparison_vintage": null,
+                "comparison_lookup_status": "not_assessed",
+                "comparison_possible": null,
+                "reported_revision_provenance": null,
+                "signed_difference": null,
+                "absolute_difference": null,
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2023-10-01",
+                  "forecast_cutoff": "2024-02-14",
+                  "value": "3.3",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-02-14",
+                  "evidence_id": "83c514f039cc-1"
+                },
+                "evidence_ids": [
+                  "83c514f039cc-1",
+                  "83c514f039cc-2"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R01",
+                    "name": "Publication Lag Risk",
+                    "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+                    "specialist": "availability",
+                    "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "reference_period",
+                      "forecast_cutoff",
+                      "first_recorded_release_when_known"
+                    ],
+                    "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+                    "comparison": [
+                      "naive",
+                      "lag_adjusted"
+                    ]
+                  },
+                  "status": "INSUFFICIENT_EVIDENCE",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2023-10-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-02-14"
+                  ],
+                  "evidence_ids": [
+                    "83c514f039cc-1",
+                    "83c514f039cc-2"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                  ]
+                }
+              },
+              {
+                "schedule": {
+                  "identity": "0:2024-01-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2024-01-01",
+                  "observation_period": "2024 Q1",
+                  "reference_start": "2024-01-01",
+                  "reference_end": "2024-03-31",
+                  "forecast_cutoff": "2024-05-15",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": "2024-04-25",
+                "publication_lag_days": 25,
+                "point_in_time_value": "1.6",
+                "comparison_value": null,
+                "comparison_vintage": null,
+                "comparison_lookup_status": "not_assessed",
+                "comparison_possible": null,
+                "reported_revision_provenance": null,
+                "signed_difference": null,
+                "absolute_difference": null,
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2024-01-01",
+                  "forecast_cutoff": "2024-05-15",
+                  "value": "1.6",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-05-15",
+                  "evidence_id": "83c514f039cc-3"
+                },
+                "evidence_ids": [
+                  "83c514f039cc-3",
+                  "83c514f039cc-4"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R01",
+                    "name": "Publication Lag Risk",
+                    "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+                    "specialist": "availability",
+                    "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "reference_period",
+                      "forecast_cutoff",
+                      "first_recorded_release_when_known"
+                    ],
+                    "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+                    "comparison": [
+                      "naive",
+                      "lag_adjusted"
+                    ]
+                  },
+                  "status": "INSUFFICIENT_EVIDENCE",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2024-01-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-05-15"
+                  ],
+                  "evidence_ids": [
+                    "83c514f039cc-3",
+                    "83c514f039cc-4"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                  ]
+                }
+              },
+              {
+                "schedule": {
+                  "identity": "0:2024-04-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2024-04-01",
+                  "observation_period": "2024 Q2",
+                  "reference_start": "2024-04-01",
+                  "reference_end": "2024-06-30",
+                  "forecast_cutoff": "2024-08-14",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": "2024-07-25",
+                "publication_lag_days": 25,
+                "point_in_time_value": "2.8",
+                "comparison_value": null,
+                "comparison_vintage": null,
+                "comparison_lookup_status": "not_assessed",
+                "comparison_possible": null,
+                "reported_revision_provenance": null,
+                "signed_difference": null,
+                "absolute_difference": null,
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2024-04-01",
+                  "forecast_cutoff": "2024-08-14",
+                  "value": "2.8",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-08-14",
+                  "evidence_id": "83c514f039cc-5"
+                },
+                "evidence_ids": [
+                  "83c514f039cc-5",
+                  "83c514f039cc-6"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R01",
+                    "name": "Publication Lag Risk",
+                    "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+                    "specialist": "availability",
+                    "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "reference_period",
+                      "forecast_cutoff",
+                      "first_recorded_release_when_known"
+                    ],
+                    "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+                    "comparison": [
+                      "naive",
+                      "lag_adjusted"
+                    ]
+                  },
+                  "status": "INSUFFICIENT_EVIDENCE",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2024-04-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-08-14"
+                  ],
+                  "evidence_ids": [
+                    "83c514f039cc-5",
+                    "83c514f039cc-6"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                  ]
+                }
+              }
+            ],
+            "summaries": {
+              "0": {
+                "series_id": "A191RL1Q225SBEA",
+                "statistics": {
+                  "requested": 3,
+                  "assessed": 3,
+                  "available": 3,
+                  "not_yet_available": 0,
+                  "explicit_missing": 0,
+                  "unknown_or_archive_unavailable": 0,
+                  "execution_failure": 0,
+                  "unexamined": 0,
+                  "historical_availability_rate": "1",
+                  "evidence_coverage_rate": "1",
+                  "availability_denominator": 3,
+                  "coverage_denominator": 3,
+                  "lag_sample_size": 3,
+                  "lag_mean_days": "25",
+                  "lag_median_days": 25,
+                  "lag_min_days": 25,
+                  "lag_max_days": 25,
+                  "lag_p95_days": 25,
+                  "lag_definition": "First recorded release minus reference period end; P95 uses nearest rank.",
+                  "limitation": "Historical availability does not guarantee future publication timing."
+                },
+                "evidence_ids": [
+                  "83c514f039cc-1",
+                  "83c514f039cc-2",
+                  "83c514f039cc-3",
+                  "83c514f039cc-4",
+                  "83c514f039cc-5",
+                  "83c514f039cc-6"
+                ]
+              }
+            },
+            "unexamined": []
+          }
+        },
+        {
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "role": "revision",
+          "feature_indices": [
+            0
+          ],
+          "started_at": "2026-12-06T18:37:11.008587+00:00",
+          "finished_at": "2026-12-06T18:37:15.006296+00:00",
+          "duration_seconds": 3.9977299999736715,
+          "api_requests": 8,
+          "result": {
+            "agent_name": "Revision Auditor",
+            "model": "gemini-3.5-flash",
+            "status": "completed",
+            "llm_calls": 2,
+            "tool_calls": [
+              {
+                "name": "investigate_schedule",
+                "arguments": {},
+                "evidence_ids": [
+                  "314b53783419-1"
+                ],
+                "error": null,
+                "duration_seconds": 1.663256583007751
+              },
+              {
+                "name": "submit_historical",
+                "arguments": {
+                  "batch_evidence_id": "314b53783419-1"
+                },
+                "evidence_ids": [
+                  "314b53783419-1"
+                ],
+                "error": null,
+                "duration_seconds": 5.287499516271055e-05
+              }
+            ],
+            "token_usage": {
+              "input_tokens": 610,
+              "output_tokens": 44,
+              "thinking_tokens": 101,
+              "total_tokens": 755
+            },
+            "findings": [],
+            "evidence": [
+              {
+                "evidence_id": "314b53783419-1",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2023-10-01"
+                ],
+                "forecast_cutoff": "2024-02-14",
+                "observed_values": [
+                  "3.3"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-02-14",
+                    "2024-02-14"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:13.047394+00:00",
+                "query_mode": "schedule_as_of",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2023-10-01",
+                  "status": "available",
+                  "requested_vintage": "2024-02-14",
+                  "first_recorded_release": null
+                }
+              },
+              {
+                "evidence_id": "314b53783419-2",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2023-10-01"
+                ],
+                "forecast_cutoff": "2024-02-14",
+                "observed_values": [
+                  "3.6"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2026-12-06",
+                    "2026-12-06"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:12.671627+00:00",
+                "query_mode": "schedule_comparison",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2023-10-01",
+                  "status": "verified",
+                  "requested_vintage": null,
+                  "first_recorded_release": null
+                }
+              },
+              {
+                "evidence_id": "314b53783419-3",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-01-01"
+                ],
+                "forecast_cutoff": "2024-05-15",
+                "observed_values": [
+                  "1.6"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-05-15",
+                    "2024-05-15"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:13.481689+00:00",
+                "query_mode": "schedule_as_of",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2024-01-01",
+                  "status": "available",
+                  "requested_vintage": "2024-05-15",
+                  "first_recorded_release": null
+                }
+              },
+              {
+                "evidence_id": "314b53783419-4",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-01-01"
+                ],
+                "forecast_cutoff": "2024-05-15",
+                "observed_values": [
+                  "1.4"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2026-12-06",
+                    "2026-12-06"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:12.671627+00:00",
+                "query_mode": "schedule_comparison",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2024-01-01",
+                  "status": "verified",
+                  "requested_vintage": null,
+                  "first_recorded_release": null
+                }
+              },
+              {
+                "evidence_id": "314b53783419-5",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-04-01"
+                ],
+                "forecast_cutoff": "2024-08-14",
+                "observed_values": [
+                  "2.8"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-08-14",
+                    "2024-08-14"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:13.928770+00:00",
+                "query_mode": "schedule_as_of",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2024-04-01",
+                  "status": "available",
+                  "requested_vintage": "2024-08-14",
+                  "first_recorded_release": null
+                }
+              },
+              {
+                "evidence_id": "314b53783419-6",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-04-01"
+                ],
+                "forecast_cutoff": "2024-08-14",
+                "observed_values": [
+                  "3.6"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2026-12-06",
+                    "2026-12-06"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:37:12.671627+00:00",
+                "query_mode": "schedule_comparison",
+                "limitations": [
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ."
+                ],
+                "details": {
+                  "schedule_identity": "0:2024-04-01",
+                  "status": "verified",
+                  "requested_vintage": null,
+                  "first_recorded_release": null
+                }
+              }
+            ],
+            "errors": [],
+            "rows": [
+              {
+                "schedule": {
+                  "identity": "0:2023-10-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2023-10-01",
+                  "observation_period": "2023 Q4",
+                  "reference_start": "2023-10-01",
+                  "reference_end": "2023-12-31",
+                  "forecast_cutoff": "2024-02-14",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": null,
+                "publication_lag_days": null,
+                "point_in_time_value": "3.3",
+                "comparison_value": "3.6",
+                "comparison_vintage": null,
+                "comparison_lookup_status": "verified",
+                "comparison_possible": true,
+                "reported_revision_provenance": "not_verified",
+                "signed_difference": "0.3",
+                "absolute_difference": "0.3",
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2023-10-01",
+                  "forecast_cutoff": "2024-02-14",
+                  "value": "3.3",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-02-14",
+                  "evidence_id": "314b53783419-1"
+                },
+                "evidence_ids": [
+                  "314b53783419-1",
+                  "314b53783419-2"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R02",
+                    "name": "Data Revision Risk",
+                    "definition": "A feature version was unavailable by the historical forecast cutoff.",
+                    "specialist": "revision",
+                    "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "comparison_version",
+                      "matching_observation_date",
+                      "reported_usage_for_confirmation"
+                    ],
+                    "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+                    "comparison": [
+                      "lag_adjusted",
+                      "point_in_time"
+                    ]
+                  },
+                  "status": "POTENTIAL_RISK",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2023-10-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-02-14"
+                  ],
+                  "evidence_ids": [
+                    "314b53783419-1",
+                    "314b53783419-2"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                    "A latest value equal to the as-of value does not rule out intermediate revisions."
+                  ]
+                }
+              },
+              {
+                "schedule": {
+                  "identity": "0:2024-01-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2024-01-01",
+                  "observation_period": "2024 Q1",
+                  "reference_start": "2024-01-01",
+                  "reference_end": "2024-03-31",
+                  "forecast_cutoff": "2024-05-15",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": null,
+                "publication_lag_days": null,
+                "point_in_time_value": "1.6",
+                "comparison_value": "1.4",
+                "comparison_vintage": null,
+                "comparison_lookup_status": "verified",
+                "comparison_possible": true,
+                "reported_revision_provenance": "not_verified",
+                "signed_difference": "-0.2",
+                "absolute_difference": "0.2",
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2024-01-01",
+                  "forecast_cutoff": "2024-05-15",
+                  "value": "1.6",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-05-15",
+                  "evidence_id": "314b53783419-3"
+                },
+                "evidence_ids": [
+                  "314b53783419-3",
+                  "314b53783419-4"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R02",
+                    "name": "Data Revision Risk",
+                    "definition": "A feature version was unavailable by the historical forecast cutoff.",
+                    "specialist": "revision",
+                    "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "comparison_version",
+                      "matching_observation_date",
+                      "reported_usage_for_confirmation"
+                    ],
+                    "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+                    "comparison": [
+                      "lag_adjusted",
+                      "point_in_time"
+                    ]
+                  },
+                  "status": "POTENTIAL_RISK",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2024-01-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-05-15"
+                  ],
+                  "evidence_ids": [
+                    "314b53783419-3",
+                    "314b53783419-4"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                    "A latest value equal to the as-of value does not rule out intermediate revisions."
+                  ]
+                }
+              },
+              {
+                "schedule": {
+                  "identity": "0:2024-04-01",
+                  "feature_index": 0,
+                  "series_id": "A191RL1Q225SBEA",
+                  "observation_date": "2024-04-01",
+                  "observation_period": "2024 Q2",
+                  "reference_start": "2024-04-01",
+                  "reference_end": "2024-06-30",
+                  "forecast_cutoff": "2024-08-14",
+                  "mapping": "native_period_start"
+                },
+                "usage": "proposed",
+                "availability": "available",
+                "as_of_lookup_status": "verified",
+                "execution_failures": [],
+                "eligibility": "eligible",
+                "first_recorded_release": null,
+                "publication_lag_days": null,
+                "point_in_time_value": "2.8",
+                "comparison_value": "3.6",
+                "comparison_vintage": null,
+                "comparison_lookup_status": "verified",
+                "comparison_possible": true,
+                "reported_revision_provenance": "not_verified",
+                "signed_difference": "0.8",
+                "absolute_difference": "0.8",
+                "units": "Percent Change from Preceding Period",
+                "eligible_alternative": null,
+                "alternative_status": "not_assessed",
+                "eligible_historical_version": {
+                  "observation_date": "2024-04-01",
+                  "forecast_cutoff": "2024-08-14",
+                  "value": "2.8",
+                  "units": "Percent Change from Preceding Period",
+                  "as_of": "2024-08-14",
+                  "evidence_id": "314b53783419-5"
+                },
+                "evidence_ids": [
+                  "314b53783419-5",
+                  "314b53783419-6"
+                ],
+                "risk": {
+                  "definition": {
+                    "risk_id": "R02",
+                    "name": "Data Revision Risk",
+                    "definition": "A feature version was unavailable by the historical forecast cutoff.",
+                    "specialist": "revision",
+                    "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+                    "required_evidence": [
+                      "as_of_observation",
+                      "comparison_version",
+                      "matching_observation_date",
+                      "reported_usage_for_confirmation"
+                    ],
+                    "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+                    "comparison": [
+                      "lag_adjusted",
+                      "point_in_time"
+                    ]
+                  },
+                  "status": "POTENTIAL_RISK",
+                  "feature_index": 0,
+                  "examined_observation_dates": [
+                    "2024-04-01"
+                  ],
+                  "examined_forecast_cutoffs": [
+                    "2024-08-14"
+                  ],
+                  "evidence_ids": [
+                    "314b53783419-5",
+                    "314b53783419-6"
+                  ],
+                  "limitations": [
+                    "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                    "A latest value equal to the as-of value does not rule out intermediate revisions."
+                  ]
+                }
+              }
+            ],
+            "summaries": {
+              "0": {
+                "series_id": "A191RL1Q225SBEA",
+                "statistics": {
+                  "requested": 3,
+                  "matched": 3,
+                  "changed": 3,
+                  "unchanged": 0,
+                  "difference_rate": "1",
+                  "upward_count": 2,
+                  "downward_count": 1,
+                  "upward_share": "0.6666666666666666666666666667",
+                  "downward_share": "0.3333333333333333333333333333",
+                  "directional_denominator": 3,
+                  "mean_absolute_difference": "0.4333333333333333333333333333",
+                  "median_absolute_difference": "0.3",
+                  "maximum_absolute_difference": "0.8",
+                  "mean_signed_difference": "0.3",
+                  "magnitude_units": "Percent Change from Preceding Period",
+                  "archive_coverage_rate": "1",
+                  "comparison_coverage_rate": "1",
+                  "successful_archive_queries": 3,
+                  "archive_query_coverage_rate": "1",
+                  "ascertainable_observations": 3,
+                  "unknown_availability": 0,
+                  "archive_unavailable": 0,
+                  "outside_coverage": 0,
+                  "archive_query_failures": 0,
+                  "unknown_or_unmatched": 0,
+                  "unexamined": 0,
+                  "limitation": "Endpoint differences are not a count of revision events or a probability of leakage. Magnitudes are withheld when units differ."
+                },
+                "evidence_ids": [
+                  "314b53783419-1",
+                  "314b53783419-2",
+                  "314b53783419-3",
+                  "314b53783419-4",
+                  "314b53783419-5",
+                  "314b53783419-6"
+                ]
+              }
+            },
+            "unexamined": []
+          }
+        }
+      ],
+      "progress": [
+        {
+          "event": "run_started",
+          "at": "2026-12-06T18:37:08.258835+00:00",
+          "run_id": "18bc6f4b4db7489da9822fda66578f5c"
+        },
+        {
+          "event": "schedule_generated",
+          "at": "2026-12-06T18:37:08.442681+00:00",
+          "pairs": 3,
+          "cutoffs": 3
+        },
+        {
+          "event": "historical_query_plan_validated",
+          "at": "2026-12-06T18:37:08.442691+00:00",
+          "cutoffs": 3,
+          "feature_cutoff_pairs": 3,
+          "estimated_http_requests": 16,
+          "maximum_http_requests": 120,
+          "accepted": true
+        },
+        {
+          "event": "series_resolved",
+          "at": "2026-12-06T18:37:08.442724+00:00",
+          "feature_index": 0,
+          "series_id": "A191RL1Q225SBEA"
+        },
+        {
+          "event": "scope_validated",
+          "at": "2026-12-06T18:37:08.442726+00:00",
+          "mode": "custom",
+          "dimensions": [
+            "availability",
+            "revision"
+          ],
+          "structured": true
+        },
+        {
+          "event": "tool_started",
+          "at": "2026-12-06T18:37:11.007935+00:00",
+          "role": "lead",
+          "tool": "run_parallel_audit"
+        },
+        {
+          "event": "specialists_dispatched",
+          "at": "2026-12-06T18:37:11.008174+00:00",
+          "roles": [
+            "availability",
+            "revision"
+          ],
+          "feature_indices": [
+            0
+          ],
+          "focus": "general",
+          "follow_up": false,
+          "impact_topic": null,
+          "parallel_requested": true
+        },
+        {
+          "event": "specialist_started",
+          "at": "2026-12-06T18:37:11.008624+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "feature_indices": [
+            0
+          ],
+          "started_at": "2026-12-06T18:37:11.008587+00:00"
+        },
+        {
+          "event": "specialist_started",
+          "at": "2026-12-06T18:37:11.008865+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "feature_indices": [
+            0
+          ],
+          "started_at": "2026-12-06T18:37:11.008413+00:00"
+        },
+        {
+          "event": "tool_started",
+          "at": "2026-12-06T18:37:12.445235+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "tool": "investigate_schedule"
+        },
+        {
+          "event": "tool_started",
+          "at": "2026-12-06T18:37:12.886512+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "tool": "investigate_schedule"
+        },
+        {
+          "event": "historical_progress",
+          "at": "2026-12-06T18:37:13.221848+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "completed": 1,
+          "requested": 3,
+          "schedule_identity": "0:2023-10-01"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:37:13.221859+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "tool": "investigate_schedule",
+          "evidence_ids": [
+            "314b53783419-1",
+            "314b53783419-2"
+          ]
+        },
+        {
+          "event": "historical_progress",
+          "at": "2026-12-06T18:37:13.382467+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "completed": 1,
+          "requested": 3,
+          "schedule_identity": "0:2023-10-01"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:37:13.382487+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "tool": "investigate_schedule",
+          "evidence_ids": [
+            "83c514f039cc-1",
+            "83c514f039cc-2"
+          ]
+        },
+        {
+          "event": "historical_progress",
+          "at": "2026-12-06T18:37:13.692839+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "completed": 2,
+          "requested": 3,
+          "schedule_identity": "0:2024-01-01"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:37:13.692856+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "tool": "investigate_schedule",
+          "evidence_ids": [
+            "314b53783419-3",
+            "314b53783419-4"
+          ]
+        },
+        {
+          "event": "historical_progress",
+          "at": "2026-12-06T18:37:13.693270+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "completed": 2,
+          "requested": 3,
+          "schedule_identity": "0:2024-01-01"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:37:13.693282+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "tool": "investigate_schedule",
+          "evidence_ids": [
+            "83c514f039cc-3",
+            "83c514f039cc-4"
+          ]
+        },
+        {
+          "event": "historical_progress",
+          "at": "2026-12-06T18:37:14.107728+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "completed": 3,
+          "requested": 3,
+          "schedule_identity": "0:2024-04-01"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:37:14.107750+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "tool": "investigate_schedule",
+          "evidence_ids": [
+            "314b53783419-5",
+            "314b53783419-6"
+          ]
+        },
+        {
+          "event": "statistics_calculated",
+          "at": "2026-12-06T18:37:14.108366+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "features": 1,
+          "completed": 3,
+          "requested": 3
+        },
+        {
+          "event": "tool_completed",
+          "at": "2026-12-06T18:37:14.108698+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "tool": "investigate_schedule",
+          "status": "completed"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:37:14.108712+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "tool": "investigate_schedule",
+          "evidence_ids": [
+            "314b53783419-1"
+          ]
+        },
+        {
+          "event": "historical_progress",
+          "at": "2026-12-06T18:37:14.111940+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "completed": 3,
+          "requested": 3,
+          "schedule_identity": "0:2024-04-01"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:37:14.111948+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "tool": "investigate_schedule",
+          "evidence_ids": [
+            "83c514f039cc-5",
+            "83c514f039cc-6"
+          ]
+        },
+        {
+          "event": "statistics_calculated",
+          "at": "2026-12-06T18:37:14.112033+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "features": 1,
+          "completed": 3,
+          "requested": 3
+        },
+        {
+          "event": "tool_completed",
+          "at": "2026-12-06T18:37:14.112125+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "tool": "investigate_schedule",
+          "status": "completed"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:37:14.112131+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "tool": "investigate_schedule",
+          "evidence_ids": [
+            "83c514f039cc-1"
+          ]
+        },
+        {
+          "event": "tool_started",
+          "at": "2026-12-06T18:37:15.003659+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "tool": "submit_historical"
+        },
+        {
+          "event": "tool_completed",
+          "at": "2026-12-06T18:37:15.003713+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "tool": "submit_historical",
+          "status": "completed"
+        },
+        {
+          "event": "tool_started",
+          "at": "2026-12-06T18:37:15.511081+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "tool": "submit_historical"
+        },
+        {
+          "event": "tool_completed",
+          "at": "2026-12-06T18:37:15.511099+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "tool": "submit_historical",
+          "status": "completed"
+        },
+        {
+          "event": "specialist_finished",
+          "at": "2026-12-06T18:37:15.513411+00:00",
+          "role": "availability",
+          "invocation_id": "d19763d4d74d4311b6e47a85ee47172c",
+          "status": "completed",
+          "started_at": "2026-12-06T18:37:11.008413+00:00",
+          "finished_at": "2026-12-06T18:37:15.512270+00:00",
+          "evidence_ids": [
+            "83c514f039cc-1"
+          ]
+        },
+        {
+          "event": "specialist_finished",
+          "at": "2026-12-06T18:37:15.513441+00:00",
+          "role": "revision",
+          "invocation_id": "9ec8b6164b624801a5571fe485499639",
+          "status": "completed",
+          "started_at": "2026-12-06T18:37:11.008587+00:00",
+          "finished_at": "2026-12-06T18:37:15.006296+00:00",
+          "evidence_ids": [
+            "314b53783419-1"
+          ]
+        },
+        {
+          "event": "lead_review",
+          "at": "2026-12-06T18:37:15.513446+00:00",
+          "roles": [
+            "availability",
+            "revision"
+          ],
+          "evidence_ids": [
+            "83c514f039cc-1",
+            "314b53783419-1"
+          ]
+        },
+        {
+          "event": "tool_completed",
+          "at": "2026-12-06T18:37:15.513559+00:00",
+          "role": "lead",
+          "tool": "run_parallel_audit",
+          "status": "completed"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:37:15.513563+00:00",
+          "role": "lead",
+          "tool": "run_parallel_audit",
+          "evidence_ids": [
+            "83c514f039cc-1",
+            "314b53783419-1"
+          ]
+        },
+        {
+          "event": "run_finished",
+          "at": "2026-12-06T18:37:18.009947+00:00",
+          "status": "completed"
+        }
+      ],
+      "duration_seconds": 9.755507957976079
+    }
+  ]
+}

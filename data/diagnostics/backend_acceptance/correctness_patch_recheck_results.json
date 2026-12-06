@@ -1,0 +1,1346 @@
+{
+  "configuration": {
+    "model": "gemini-3.5-flash",
+    "location": "global",
+    "authentication": "Vertex AI ADC",
+    "gold_sha256": "dc0d24adb62345eb8a3a7da2647f1ac1a00af5946be34babe7509151e2167450",
+    "started_at": "2026-12-06T18:39:26.405440+00:00"
+  },
+  "cases": [
+    {
+      "id": "A03",
+      "started_at": "2026-12-06T18:39:26.405648+00:00",
+      "report": {
+        "status": "completed",
+        "objective": [
+          "revision"
+        ],
+        "forecast_cutoff": "2024-05-01",
+        "resolved_indicators": [
+          {
+            "feature_index": 0,
+            "feature": "Real GDP growth",
+            "series_id": "A191RL1Q225SBEA",
+            "title": "Real Gross Domestic Product",
+            "units": "Percent Change from Preceding Period",
+            "frequency": "Quarterly",
+            "seasonal_adjustment": "Seasonally Adjusted Annual Rate",
+            "retrieved_at": "2026-12-06T18:39:26.620172+00:00",
+            "source": "/fred/series",
+            "usage": "reported"
+          },
+          {
+            "feature_index": 1,
+            "feature": "Unemployment rate",
+            "series_id": "UNRATE",
+            "title": "Unemployment Rate",
+            "units": "Percent",
+            "frequency": "Monthly",
+            "seasonal_adjustment": "Seasonally Adjusted",
+            "retrieved_at": "2026-12-06T18:39:26.779902+00:00",
+            "source": "/fred/series",
+            "usage": "proposed"
+          }
+        ],
+        "features": [
+          {
+            "feature_index": 0,
+            "historical_availability": "not_assessed",
+            "feature_eligibility": "not_assessed",
+            "revision_exposure": "difference_detected",
+            "availability_findings": [],
+            "revision_findings": [
+              {
+                "series_id": "A191RL1Q225SBEA",
+                "observation_start": "2024-01-01",
+                "observation_end": "2024-01-01",
+                "forecast_cutoff": "2024-05-01",
+                "category": "actual_future_vintage",
+                "risk_status": "CONFIRMED_LEAKAGE",
+                "evidence_ids": [
+                  "c15b28807174-4",
+                  "c15b28807174-1",
+                  "c15b28807174-2",
+                  "c15b28807174-3"
+                ],
+                "explanation": "The reported vintage 2024-06-01 supplies 1 verified value(s) that violate this specialist's cutoff constraint.",
+                "evidence_limitations": [
+                  "Actual usage is based on the supplied observations or vintage; external pipeline execution was not independently verified.",
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                  "The audit covers the requested single date or dates evidenced by returned rows and supplied values.",
+                  "Only explicitly verified dates are covered by a usage conclusion."
+                ],
+                "recommended_action": "Replace the affected values with eligible cutoff-vintage observations.",
+                "verified_observation_dates": [
+                  "2024-01-01"
+                ]
+              }
+            ],
+            "actual_leakage_status": "CONFIRMED_LEAKAGE",
+            "recommended_eligible_alternatives": [],
+            "recommended_historical_vintages": [
+              {
+                "observation_date": "2024-01-01",
+                "forecast_cutoff": "2024-05-01",
+                "as_of": "2024-05-01",
+                "value": "1.6",
+                "units": "Percent Change from Preceding Period",
+                "evidence_id": "c15b28807174-1"
+              }
+            ],
+            "publication_lag": [],
+            "risks": {
+              "R01": {
+                "definition": {
+                  "risk_id": "R01",
+                  "name": "Publication Lag Risk",
+                  "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+                  "specialist": "availability",
+                  "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+                  "required_evidence": [
+                    "as_of_observation",
+                    "reference_period",
+                    "forecast_cutoff",
+                    "first_recorded_release_when_known"
+                  ],
+                  "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+                  "comparison": [
+                    "naive",
+                    "lag_adjusted"
+                  ]
+                },
+                "status": "not_assessed",
+                "feature_index": 0,
+                "examined_observation_dates": [],
+                "examined_forecast_cutoffs": [],
+                "evidence_ids": [],
+                "limitations": []
+              },
+              "R02": {
+                "definition": {
+                  "risk_id": "R02",
+                  "name": "Data Revision Risk",
+                  "definition": "A feature version was unavailable by the historical forecast cutoff.",
+                  "specialist": "revision",
+                  "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+                  "required_evidence": [
+                    "as_of_observation",
+                    "comparison_version",
+                    "matching_observation_date",
+                    "reported_usage_for_confirmation"
+                  ],
+                  "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+                  "comparison": [
+                    "lag_adjusted",
+                    "point_in_time"
+                  ]
+                },
+                "status": "CONFIRMED_LEAKAGE",
+                "feature_index": 0,
+                "examined_observation_dates": [
+                  "2024-01-01"
+                ],
+                "examined_forecast_cutoffs": [
+                  "2024-05-01"
+                ],
+                "evidence_ids": [
+                  "c15b28807174-4",
+                  "c15b28807174-1",
+                  "c15b28807174-2",
+                  "c15b28807174-3"
+                ],
+                "limitations": [
+                  "Actual usage is based on the supplied observations or vintage; external pipeline execution was not independently verified.",
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                  "The audit covers the requested single date or dates evidenced by returned rows and supplied values.",
+                  "Only explicitly verified dates are covered by a usage conclusion."
+                ]
+              }
+            },
+            "usage_status_by_dimension": {
+              "availability": "not_assessed",
+              "revision": "CONFIRMED_LEAKAGE"
+            },
+            "usage_scope_by_dimension": {
+              "availability": "examined_custom_observations",
+              "revision": "examined_custom_observations"
+            },
+            "scope_note": "Eligibility covers examined dates. Actual-usage conclusions cover only verified dates and dimensions."
+          },
+          {
+            "feature_index": 1,
+            "historical_availability": "not_assessed",
+            "feature_eligibility": "not_assessed",
+            "revision_exposure": "difference_detected",
+            "availability_findings": [],
+            "revision_findings": [
+              {
+                "series_id": "UNRATE",
+                "observation_start": "2024-03-01",
+                "observation_end": "2024-03-01",
+                "forecast_cutoff": "2024-05-01",
+                "category": "historical_latest_difference",
+                "risk_status": "POTENTIAL_RISK",
+                "evidence_ids": [
+                  "c15b28807174-7",
+                  "c15b28807174-5",
+                  "c15b28807174-6"
+                ],
+                "explanation": "Matched 1 observations; 1 differ between the cutoff and comparison vintage. Dates without a valid cutoff value are excluded from the numeric comparison.",
+                "evidence_limitations": [
+                  "A latest value equal to the as-of value does not rule out intermediate revisions.",
+                  "The audit covers the requested single date or dates evidenced by returned rows and supplied values.",
+                  "Version differences alone do not establish actual usage."
+                ],
+                "recommended_action": "Verify the actual data vintage before drawing a conclusion about usage.",
+                "verified_observation_dates": []
+              }
+            ],
+            "actual_leakage_status": "POTENTIAL_RISK",
+            "recommended_eligible_alternatives": [],
+            "recommended_historical_vintages": [
+              {
+                "observation_date": "2024-03-01",
+                "forecast_cutoff": "2024-05-01",
+                "as_of": "2024-05-01",
+                "value": "3.8",
+                "units": "Percent",
+                "evidence_id": "c15b28807174-5"
+              }
+            ],
+            "publication_lag": [],
+            "risks": {
+              "R01": {
+                "definition": {
+                  "risk_id": "R01",
+                  "name": "Publication Lag Risk",
+                  "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+                  "specialist": "availability",
+                  "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+                  "required_evidence": [
+                    "as_of_observation",
+                    "reference_period",
+                    "forecast_cutoff",
+                    "first_recorded_release_when_known"
+                  ],
+                  "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+                  "comparison": [
+                    "naive",
+                    "lag_adjusted"
+                  ]
+                },
+                "status": "not_assessed",
+                "feature_index": 1,
+                "examined_observation_dates": [],
+                "examined_forecast_cutoffs": [],
+                "evidence_ids": [],
+                "limitations": []
+              },
+              "R02": {
+                "definition": {
+                  "risk_id": "R02",
+                  "name": "Data Revision Risk",
+                  "definition": "A feature version was unavailable by the historical forecast cutoff.",
+                  "specialist": "revision",
+                  "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+                  "required_evidence": [
+                    "as_of_observation",
+                    "comparison_version",
+                    "matching_observation_date",
+                    "reported_usage_for_confirmation"
+                  ],
+                  "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+                  "comparison": [
+                    "lag_adjusted",
+                    "point_in_time"
+                  ]
+                },
+                "status": "POTENTIAL_RISK",
+                "feature_index": 1,
+                "examined_observation_dates": [
+                  "2024-03-01"
+                ],
+                "examined_forecast_cutoffs": [
+                  "2024-05-01"
+                ],
+                "evidence_ids": [
+                  "c15b28807174-7",
+                  "c15b28807174-5",
+                  "c15b28807174-6"
+                ],
+                "limitations": [
+                  "A latest value equal to the as-of value does not rule out intermediate revisions.",
+                  "The audit covers the requested single date or dates evidenced by returned rows and supplied values.",
+                  "Version differences alone do not establish actual usage."
+                ]
+              }
+            },
+            "usage_status_by_dimension": {
+              "availability": "not_assessed",
+              "revision": "POTENTIAL_RISK"
+            },
+            "usage_scope_by_dimension": {
+              "availability": "examined_custom_observations",
+              "revision": "examined_custom_observations"
+            },
+            "scope_note": "Eligibility covers examined dates. Actual-usage conclusions cover only verified dates and dimensions."
+          }
+        ],
+        "model_impact": [],
+        "evidence_ids": [
+          "c15b28807174-4",
+          "c15b28807174-7",
+          "c15b28807174-1",
+          "c15b28807174-2",
+          "c15b28807174-3",
+          "c15b28807174-5",
+          "c15b28807174-6"
+        ],
+        "limitations": [
+          "Findings apply to the observations and dimensions explicitly examined.",
+          "ALFRED first recorded availability is archival evidence.",
+          "The supported canonical demo identifiers describe U.S. macroeconomic series."
+        ],
+        "clarification": [],
+        "series_options": [],
+        "execution": {
+          "started_at": "2026-12-06T18:39:26.406250+00:00",
+          "finished_at": "2026-12-06T18:39:44.290906+00:00",
+          "duration_seconds": 17.884656,
+          "tool_calls_charged": 5,
+          "specialist_invocations_reserved": 1,
+          "follow_ups": 0,
+          "routing": [
+            {
+              "roles": [
+                "revision"
+              ],
+              "feature_indices": [
+                0,
+                1
+              ],
+              "focus": "revision_history",
+              "follow_up": false,
+              "impact_topic": null,
+              "parallel_requested": false
+            }
+          ],
+          "token_usage_by_agent": {
+            "Lead Agent": {
+              "input_tokens": 2778,
+              "output_tokens": 83,
+              "thinking_tokens": 784,
+              "total_tokens": 3645
+            },
+            "Revision Auditor": {
+              "input_tokens": 3481,
+              "output_tokens": 115,
+              "thinking_tokens": 510,
+              "total_tokens": 4106
+            }
+          },
+          "fred_http_requests": 12,
+          "agent_executions": [
+            {
+              "id": "e84c0f8424f24319a90204b53b501997",
+              "role": "revision",
+              "features": [
+                0,
+                1
+              ],
+              "started_at": "2026-12-06T18:39:33.745067+00:00",
+              "finished_at": "2026-12-06T18:39:42.500272+00:00",
+              "duration_seconds": 8.755249791021924,
+              "status": "completed",
+              "fred_http_requests": 10
+            }
+          ]
+        },
+        "run_id": "1e6241ae10f143e39161fb13af1cde91",
+        "configuration": {
+          "mode": "custom",
+          "granularity": "single_cutoff",
+          "depth": "quick_check",
+          "dimensions": [
+            "revision"
+          ],
+          "validation_status": "verified",
+          "historical_schedule": null,
+          "query_plan": {},
+          "feature_inputs": [
+            {
+              "index": 0,
+              "name": "Real GDP growth",
+              "series_id": "A191RL1Q225SBEA",
+              "observation_start": "2024-01-01",
+              "observation_end": "2024-01-01",
+              "usage": "reported",
+              "reported_vintage": "2024-06-01",
+              "reported_values": [
+                [
+                  "2024-01-01",
+                  "1.3"
+                ]
+              ],
+              "comparison_vintage": null,
+              "demo_version": null,
+              "measurement": null
+            },
+            {
+              "index": 1,
+              "name": "Unemployment rate",
+              "series_id": "UNRATE",
+              "observation_start": "2024-03-01",
+              "observation_end": "2024-03-01",
+              "usage": "proposed",
+              "reported_vintage": null,
+              "reported_values": [],
+              "comparison_vintage": null,
+              "demo_version": null,
+              "measurement": null
+            }
+          ]
+        },
+        "schedule": [],
+        "historical_results": [],
+        "unexamined": [],
+        "risk_registry": {
+          "R01": {
+            "risk_id": "R01",
+            "name": "Publication Lag Risk",
+            "definition": "The requested observation was unavailable by the historical forecast cutoff.",
+            "specialist": "availability",
+            "detection_criteria": "Verify availability at the cutoff and distinguish absence from archive failure.",
+            "required_evidence": [
+              "as_of_observation",
+              "reference_period",
+              "forecast_cutoff",
+              "first_recorded_release_when_known"
+            ],
+            "mitigation": "Use a verified earlier observation or adjust forecast timing.",
+            "comparison": [
+              "naive",
+              "lag_adjusted"
+            ]
+          },
+          "R02": {
+            "risk_id": "R02",
+            "name": "Data Revision Risk",
+            "definition": "A feature version was unavailable by the historical forecast cutoff.",
+            "specialist": "revision",
+            "detection_criteria": "Compare equivalent observations and verify any reported version against its historical record.",
+            "required_evidence": [
+              "as_of_observation",
+              "comparison_version",
+              "matching_observation_date",
+              "reported_usage_for_confirmation"
+            ],
+            "mitigation": "Use a verified historical vintage or reconstruct point-in-time features.",
+            "comparison": [
+              "lag_adjusted",
+              "point_in_time"
+            ]
+          }
+        },
+        "evidence_registry": {
+          "c15b28807174-1": {
+            "evidence_id": "c15b28807174-1",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-01-01"
+            ],
+            "forecast_cutoff": "2024-05-01",
+            "observed_values": [
+              "1.6"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-05-01",
+                "2024-05-01"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:39:35.980859+00:00",
+            "query_mode": "as_of",
+            "limitations": [],
+            "details": {
+              "requested_vintage": "2024-05-01",
+              "observation_start": "2024-01-01",
+              "observation_end": "2024-01-01",
+              "first_recorded_release_dates": []
+            }
+          },
+          "c15b28807174-2": {
+            "evidence_id": "c15b28807174-2",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-01-01"
+            ],
+            "forecast_cutoff": "2024-05-01",
+            "observed_values": [
+              "1.3"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-06-01",
+                "2024-06-01"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:39:36.624760+00:00",
+            "query_mode": "reported_vintage",
+            "limitations": [],
+            "details": {
+              "requested_vintage": "2024-06-01",
+              "observation_start": "2024-01-01",
+              "observation_end": "2024-01-01",
+              "first_recorded_release_dates": []
+            }
+          },
+          "c15b28807174-3": {
+            "evidence_id": "c15b28807174-3",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-01-01",
+              "2024-01-01",
+              "2024-01-01",
+              "2024-01-01",
+              "2024-01-01",
+              "2024-01-01"
+            ],
+            "forecast_cutoff": "2024-05-01",
+            "observed_values": [
+              "1.6",
+              "1.3",
+              "1.4",
+              "1.6",
+              "0.8",
+              "1.4"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [
+              [
+                "2024-04-25",
+                "2024-05-29"
+              ],
+              [
+                "2024-05-30",
+                "2024-06-26"
+              ],
+              [
+                "2024-06-27",
+                "2024-09-25"
+              ],
+              [
+                "2024-09-26",
+                "2025-09-24"
+              ],
+              [
+                "2025-09-25",
+                "2026-09-29"
+              ],
+              [
+                "2026-09-30",
+                "9999-12-31"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:39:37.036525+00:00",
+            "query_mode": "revision_history",
+            "limitations": [],
+            "details": {
+              "requested_vintage": null,
+              "observation_start": "2024-01-01",
+              "observation_end": "2024-01-01",
+              "first_recorded_release_dates": []
+            }
+          },
+          "c15b28807174-4": {
+            "evidence_id": "c15b28807174-4",
+            "feature_index": 0,
+            "series_id": "A191RL1Q225SBEA",
+            "observation_dates": [
+              "2024-01-01"
+            ],
+            "forecast_cutoff": "2024-05-01",
+            "observed_values": [
+              "1.3"
+            ],
+            "units": "Percent Change from Preceding Period",
+            "realtime_intervals": [],
+            "source": "audit_request_and_fred_snapshot",
+            "retrieved_at": "2026-12-06T18:39:36.624760+00:00",
+            "query_mode": "reported_usage_check",
+            "limitations": [],
+            "details": {
+              "reported_vintage": "2024-06-01",
+              "reported_values": [
+                [
+                  "2024-01-01",
+                  "1.3"
+                ]
+              ],
+              "structured_provenance_supplied": false,
+              "matches_reported_vintage": true,
+              "verified_observation_dates": [
+                "2024-01-01"
+              ],
+              "publication_unavailable_dates": [],
+              "different_version_dates": [
+                "2024-01-01"
+              ],
+              "revision_provenance_by_date": {
+                "2024-01-01": "verified_future_version"
+              },
+              "unavailable_in_reported_form_at_cutoff": [
+                "2024-01-01"
+              ]
+            }
+          },
+          "c15b28807174-5": {
+            "evidence_id": "c15b28807174-5",
+            "feature_index": 1,
+            "series_id": "UNRATE",
+            "observation_dates": [
+              "2024-03-01"
+            ],
+            "forecast_cutoff": "2024-05-01",
+            "observed_values": [
+              "3.8"
+            ],
+            "units": "Percent",
+            "realtime_intervals": [
+              [
+                "2024-05-01",
+                "2024-05-01"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:39:38.679534+00:00",
+            "query_mode": "as_of",
+            "limitations": [],
+            "details": {
+              "requested_vintage": "2024-05-01",
+              "observation_start": "2024-03-01",
+              "observation_end": "2024-03-01",
+              "first_recorded_release_dates": []
+            }
+          },
+          "c15b28807174-6": {
+            "evidence_id": "c15b28807174-6",
+            "feature_index": 1,
+            "series_id": "UNRATE",
+            "observation_dates": [
+              "2024-03-01"
+            ],
+            "forecast_cutoff": "2024-05-01",
+            "observed_values": [
+              "3.9"
+            ],
+            "units": "Percent",
+            "realtime_intervals": [
+              [
+                "2026-12-06",
+                "2026-12-06"
+              ]
+            ],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:39:39.085475+00:00",
+            "query_mode": "latest",
+            "limitations": [],
+            "details": {
+              "requested_vintage": null,
+              "observation_start": "2024-03-01",
+              "observation_end": "2024-03-01",
+              "first_recorded_release_dates": []
+            }
+          },
+          "c15b28807174-7": {
+            "evidence_id": "c15b28807174-7",
+            "feature_index": 1,
+            "series_id": "UNRATE",
+            "observation_dates": [
+              "2024-03-01"
+            ],
+            "forecast_cutoff": "2024-05-01",
+            "observed_values": [],
+            "units": "Percent",
+            "realtime_intervals": [],
+            "source": "/fred/series/observations",
+            "retrieved_at": "2026-12-06T18:39:39.085475+00:00",
+            "query_mode": "as_of_latest_comparison",
+            "limitations": [
+              "A latest value equal to the as-of value does not rule out intermediate revisions."
+            ],
+            "details": {
+              "matched": 1,
+              "changed": 1,
+              "revision_rate": "1",
+              "mean_absolute_revision": "0.1",
+              "maximum_absolute_revision": "0.1",
+              "changed_dates": [
+                "2024-03-01"
+              ],
+              "units": "Percent",
+              "comparison_vintage": null,
+              "comparisons": [
+                {
+                  "observation_date": "2024-03-01",
+                  "forecast_cutoff": "2024-05-01",
+                  "point_in_time_value": "3.8",
+                  "comparison_value": "3.9",
+                  "signed_difference": "0.1",
+                  "absolute_difference": "0.1",
+                  "units": "Percent",
+                  "as_of_evidence_id": "c15b28807174-5",
+                  "comparison_evidence_id": "c15b28807174-6"
+                }
+              ],
+              "latest_without_as_of_value": []
+            }
+          }
+        }
+      },
+      "catalog_checks": null,
+      "checks": {
+        "all_evidence_references_resolve": true,
+        "fixed_risk_registry": true,
+        "completed": true,
+        "requested_series_and_independent_usage": true,
+        "feature_evidence_identity": true,
+        "reported_leakage_is_not_transferred": true
+      },
+      "passed": true,
+      "llm_calls": 2,
+      "lead_tool_calls": [
+        {
+          "name": "run_revision_auditor",
+          "arguments": {
+            "focus": "revision_history",
+            "feature_indices": [
+              0,
+              1
+            ]
+          },
+          "evidence_ids": [
+            "c15b28807174-4",
+            "c15b28807174-1",
+            "c15b28807174-2",
+            "c15b28807174-3",
+            "c15b28807174-7",
+            "c15b28807174-5",
+            "c15b28807174-6"
+          ],
+          "error": null,
+          "duration_seconds": 8.756345208006678
+        },
+        {
+          "name": "submit_report",
+          "arguments": {
+            "evidence_ids": [
+              "c15b28807174-4",
+              "c15b28807174-7"
+            ],
+            "clarification_fields": []
+          },
+          "evidence_ids": [
+            "c15b28807174-4",
+            "c15b28807174-7"
+          ],
+          "error": null,
+          "duration_seconds": 9.125002543441951e-05
+        }
+      ],
+      "specialists": [
+        {
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "role": "revision",
+          "feature_indices": [
+            0,
+            1
+          ],
+          "started_at": "2026-12-06T18:39:33.745067+00:00",
+          "finished_at": "2026-12-06T18:39:42.500272+00:00",
+          "duration_seconds": 8.755249791021924,
+          "api_requests": 10,
+          "result": {
+            "agent_name": "Revision Auditor",
+            "model": "gemini-3.5-flash",
+            "status": "completed",
+            "llm_calls": 3,
+            "tool_calls": [
+              {
+                "name": "verify_reported_usage",
+                "arguments": {
+                  "feature_index": 0
+                },
+                "evidence_ids": [
+                  "c15b28807174-4",
+                  "c15b28807174-1",
+                  "c15b28807174-2",
+                  "c15b28807174-3"
+                ],
+                "error": null,
+                "duration_seconds": 1.4476653750170954
+              },
+              {
+                "name": "compare_versions",
+                "arguments": {
+                  "feature_index": 1
+                },
+                "evidence_ids": [
+                  "c15b28807174-7",
+                  "c15b28807174-5",
+                  "c15b28807174-6"
+                ],
+                "error": null,
+                "duration_seconds": 0.7645026249811053
+              },
+              {
+                "name": "submit_findings",
+                "arguments": {
+                  "findings": [
+                    {
+                      "evidence_id": "c15b28807174-4",
+                      "risk_status": "CONFIRMED_LEAKAGE"
+                    },
+                    {
+                      "evidence_id": "c15b28807174-7",
+                      "risk_status": "POTENTIAL_RISK"
+                    }
+                  ]
+                },
+                "evidence_ids": [
+                  "c15b28807174-4",
+                  "c15b28807174-1",
+                  "c15b28807174-2",
+                  "c15b28807174-3",
+                  "c15b28807174-7",
+                  "c15b28807174-5",
+                  "c15b28807174-6"
+                ],
+                "error": null,
+                "duration_seconds": 0.00013520801439881325
+              }
+            ],
+            "token_usage": {
+              "input_tokens": 3481,
+              "output_tokens": 115,
+              "thinking_tokens": 510,
+              "total_tokens": 4106
+            },
+            "findings": [
+              {
+                "series_id": "A191RL1Q225SBEA",
+                "observation_start": "2024-01-01",
+                "observation_end": "2024-01-01",
+                "forecast_cutoff": "2024-05-01",
+                "category": "actual_future_vintage",
+                "risk_status": "CONFIRMED_LEAKAGE",
+                "evidence_ids": [
+                  "c15b28807174-4",
+                  "c15b28807174-1",
+                  "c15b28807174-2",
+                  "c15b28807174-3"
+                ],
+                "explanation": "The reported vintage 2024-06-01 supplies 1 verified value(s) that violate this specialist's cutoff constraint.",
+                "evidence_limitations": [
+                  "Actual usage is based on the supplied observations or vintage; external pipeline execution was not independently verified.",
+                  "First recorded release dates describe ALFRED archive evidence; original publication timing can differ.",
+                  "The audit covers the requested single date or dates evidenced by returned rows and supplied values.",
+                  "Only explicitly verified dates are covered by a usage conclusion."
+                ],
+                "recommended_action": "Replace the affected values with eligible cutoff-vintage observations.",
+                "verified_observation_dates": [
+                  "2024-01-01"
+                ]
+              },
+              {
+                "series_id": "UNRATE",
+                "observation_start": "2024-03-01",
+                "observation_end": "2024-03-01",
+                "forecast_cutoff": "2024-05-01",
+                "category": "historical_latest_difference",
+                "risk_status": "POTENTIAL_RISK",
+                "evidence_ids": [
+                  "c15b28807174-7",
+                  "c15b28807174-5",
+                  "c15b28807174-6"
+                ],
+                "explanation": "Matched 1 observations; 1 differ between the cutoff and comparison vintage. Dates without a valid cutoff value are excluded from the numeric comparison.",
+                "evidence_limitations": [
+                  "A latest value equal to the as-of value does not rule out intermediate revisions.",
+                  "The audit covers the requested single date or dates evidenced by returned rows and supplied values.",
+                  "Version differences alone do not establish actual usage."
+                ],
+                "recommended_action": "Verify the actual data vintage before drawing a conclusion about usage.",
+                "verified_observation_dates": []
+              }
+            ],
+            "evidence": [
+              {
+                "evidence_id": "c15b28807174-1",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-01-01"
+                ],
+                "forecast_cutoff": "2024-05-01",
+                "observed_values": [
+                  "1.6"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-05-01",
+                    "2024-05-01"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:39:35.980859+00:00",
+                "query_mode": "as_of",
+                "limitations": [],
+                "details": {
+                  "requested_vintage": "2024-05-01",
+                  "observation_start": "2024-01-01",
+                  "observation_end": "2024-01-01",
+                  "first_recorded_release_dates": []
+                }
+              },
+              {
+                "evidence_id": "c15b28807174-2",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-01-01"
+                ],
+                "forecast_cutoff": "2024-05-01",
+                "observed_values": [
+                  "1.3"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-06-01",
+                    "2024-06-01"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:39:36.624760+00:00",
+                "query_mode": "reported_vintage",
+                "limitations": [],
+                "details": {
+                  "requested_vintage": "2024-06-01",
+                  "observation_start": "2024-01-01",
+                  "observation_end": "2024-01-01",
+                  "first_recorded_release_dates": []
+                }
+              },
+              {
+                "evidence_id": "c15b28807174-3",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-01-01",
+                  "2024-01-01",
+                  "2024-01-01",
+                  "2024-01-01",
+                  "2024-01-01",
+                  "2024-01-01"
+                ],
+                "forecast_cutoff": "2024-05-01",
+                "observed_values": [
+                  "1.6",
+                  "1.3",
+                  "1.4",
+                  "1.6",
+                  "0.8",
+                  "1.4"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [
+                  [
+                    "2024-04-25",
+                    "2024-05-29"
+                  ],
+                  [
+                    "2024-05-30",
+                    "2024-06-26"
+                  ],
+                  [
+                    "2024-06-27",
+                    "2024-09-25"
+                  ],
+                  [
+                    "2024-09-26",
+                    "2025-09-24"
+                  ],
+                  [
+                    "2025-09-25",
+                    "2026-09-29"
+                  ],
+                  [
+                    "2026-09-30",
+                    "9999-12-31"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:39:37.036525+00:00",
+                "query_mode": "revision_history",
+                "limitations": [],
+                "details": {
+                  "requested_vintage": null,
+                  "observation_start": "2024-01-01",
+                  "observation_end": "2024-01-01",
+                  "first_recorded_release_dates": []
+                }
+              },
+              {
+                "evidence_id": "c15b28807174-4",
+                "feature_index": 0,
+                "series_id": "A191RL1Q225SBEA",
+                "observation_dates": [
+                  "2024-01-01"
+                ],
+                "forecast_cutoff": "2024-05-01",
+                "observed_values": [
+                  "1.3"
+                ],
+                "units": "Percent Change from Preceding Period",
+                "realtime_intervals": [],
+                "source": "audit_request_and_fred_snapshot",
+                "retrieved_at": "2026-12-06T18:39:36.624760+00:00",
+                "query_mode": "reported_usage_check",
+                "limitations": [],
+                "details": {
+                  "reported_vintage": "2024-06-01",
+                  "reported_values": [
+                    [
+                      "2024-01-01",
+                      "1.3"
+                    ]
+                  ],
+                  "structured_provenance_supplied": false,
+                  "matches_reported_vintage": true,
+                  "verified_observation_dates": [
+                    "2024-01-01"
+                  ],
+                  "publication_unavailable_dates": [],
+                  "different_version_dates": [
+                    "2024-01-01"
+                  ],
+                  "revision_provenance_by_date": {
+                    "2024-01-01": "verified_future_version"
+                  },
+                  "unavailable_in_reported_form_at_cutoff": [
+                    "2024-01-01"
+                  ]
+                }
+              },
+              {
+                "evidence_id": "c15b28807174-5",
+                "feature_index": 1,
+                "series_id": "UNRATE",
+                "observation_dates": [
+                  "2024-03-01"
+                ],
+                "forecast_cutoff": "2024-05-01",
+                "observed_values": [
+                  "3.8"
+                ],
+                "units": "Percent",
+                "realtime_intervals": [
+                  [
+                    "2024-05-01",
+                    "2024-05-01"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:39:38.679534+00:00",
+                "query_mode": "as_of",
+                "limitations": [],
+                "details": {
+                  "requested_vintage": "2024-05-01",
+                  "observation_start": "2024-03-01",
+                  "observation_end": "2024-03-01",
+                  "first_recorded_release_dates": []
+                }
+              },
+              {
+                "evidence_id": "c15b28807174-6",
+                "feature_index": 1,
+                "series_id": "UNRATE",
+                "observation_dates": [
+                  "2024-03-01"
+                ],
+                "forecast_cutoff": "2024-05-01",
+                "observed_values": [
+                  "3.9"
+                ],
+                "units": "Percent",
+                "realtime_intervals": [
+                  [
+                    "2026-12-06",
+                    "2026-12-06"
+                  ]
+                ],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:39:39.085475+00:00",
+                "query_mode": "latest",
+                "limitations": [],
+                "details": {
+                  "requested_vintage": null,
+                  "observation_start": "2024-03-01",
+                  "observation_end": "2024-03-01",
+                  "first_recorded_release_dates": []
+                }
+              },
+              {
+                "evidence_id": "c15b28807174-7",
+                "feature_index": 1,
+                "series_id": "UNRATE",
+                "observation_dates": [
+                  "2024-03-01"
+                ],
+                "forecast_cutoff": "2024-05-01",
+                "observed_values": [],
+                "units": "Percent",
+                "realtime_intervals": [],
+                "source": "/fred/series/observations",
+                "retrieved_at": "2026-12-06T18:39:39.085475+00:00",
+                "query_mode": "as_of_latest_comparison",
+                "limitations": [
+                  "A latest value equal to the as-of value does not rule out intermediate revisions."
+                ],
+                "details": {
+                  "matched": 1,
+                  "changed": 1,
+                  "revision_rate": "1",
+                  "mean_absolute_revision": "0.1",
+                  "maximum_absolute_revision": "0.1",
+                  "changed_dates": [
+                    "2024-03-01"
+                  ],
+                  "units": "Percent",
+                  "comparison_vintage": null,
+                  "comparisons": [
+                    {
+                      "observation_date": "2024-03-01",
+                      "forecast_cutoff": "2024-05-01",
+                      "point_in_time_value": "3.8",
+                      "comparison_value": "3.9",
+                      "signed_difference": "0.1",
+                      "absolute_difference": "0.1",
+                      "units": "Percent",
+                      "as_of_evidence_id": "c15b28807174-5",
+                      "comparison_evidence_id": "c15b28807174-6"
+                    }
+                  ],
+                  "latest_without_as_of_value": []
+                }
+              }
+            ],
+            "errors": []
+          }
+        }
+      ],
+      "progress": [
+        {
+          "event": "run_started",
+          "at": "2026-12-06T18:39:26.406257+00:00",
+          "run_id": "1e6241ae10f143e39161fb13af1cde91"
+        },
+        {
+          "event": "series_resolved",
+          "at": "2026-12-06T18:39:26.781605+00:00",
+          "feature_index": 0,
+          "series_id": "A191RL1Q225SBEA"
+        },
+        {
+          "event": "series_resolved",
+          "at": "2026-12-06T18:39:26.781614+00:00",
+          "feature_index": 1,
+          "series_id": "UNRATE"
+        },
+        {
+          "event": "scope_validated",
+          "at": "2026-12-06T18:39:26.781615+00:00",
+          "mode": "custom",
+          "dimensions": [
+            "revision"
+          ],
+          "structured": true
+        },
+        {
+          "event": "tool_started",
+          "at": "2026-12-06T18:39:33.744855+00:00",
+          "role": "lead",
+          "tool": "run_revision_auditor"
+        },
+        {
+          "event": "specialists_dispatched",
+          "at": "2026-12-06T18:39:33.744961+00:00",
+          "roles": [
+            "revision"
+          ],
+          "feature_indices": [
+            0,
+            1
+          ],
+          "focus": "revision_history",
+          "follow_up": false,
+          "impact_topic": null,
+          "parallel_requested": false
+        },
+        {
+          "event": "specialist_started",
+          "at": "2026-12-06T18:39:33.745116+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "feature_indices": [
+            0,
+            1
+          ],
+          "started_at": "2026-12-06T18:39:33.745067+00:00"
+        },
+        {
+          "event": "tool_started",
+          "at": "2026-12-06T18:39:35.768958+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "tool": "verify_reported_usage"
+        },
+        {
+          "event": "tool_completed",
+          "at": "2026-12-06T18:39:37.216737+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "tool": "verify_reported_usage",
+          "status": "completed"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:39:37.216746+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "tool": "verify_reported_usage",
+          "evidence_ids": [
+            "c15b28807174-4",
+            "c15b28807174-1",
+            "c15b28807174-2",
+            "c15b28807174-3"
+          ]
+        },
+        {
+          "event": "tool_started",
+          "at": "2026-12-06T18:39:38.491644+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "tool": "compare_versions"
+        },
+        {
+          "event": "tool_completed",
+          "at": "2026-12-06T18:39:39.256305+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "tool": "compare_versions",
+          "status": "completed"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:39:39.256323+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "tool": "compare_versions",
+          "evidence_ids": [
+            "c15b28807174-7",
+            "c15b28807174-5",
+            "c15b28807174-6"
+          ]
+        },
+        {
+          "event": "tool_started",
+          "at": "2026-12-06T18:39:42.495406+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "tool": "submit_findings"
+        },
+        {
+          "event": "tool_completed",
+          "at": "2026-12-06T18:39:42.495542+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "tool": "submit_findings",
+          "status": "completed"
+        },
+        {
+          "event": "specialist_finished",
+          "at": "2026-12-06T18:39:42.500965+00:00",
+          "role": "revision",
+          "invocation_id": "e84c0f8424f24319a90204b53b501997",
+          "status": "completed",
+          "started_at": "2026-12-06T18:39:33.745067+00:00",
+          "finished_at": "2026-12-06T18:39:42.500272+00:00",
+          "evidence_ids": [
+            "c15b28807174-4",
+            "c15b28807174-1",
+            "c15b28807174-2",
+            "c15b28807174-3",
+            "c15b28807174-7",
+            "c15b28807174-5",
+            "c15b28807174-6"
+          ]
+        },
+        {
+          "event": "lead_review",
+          "at": "2026-12-06T18:39:42.500982+00:00",
+          "roles": [
+            "revision"
+          ],
+          "evidence_ids": [
+            "c15b28807174-4",
+            "c15b28807174-1",
+            "c15b28807174-2",
+            "c15b28807174-3",
+            "c15b28807174-7",
+            "c15b28807174-5",
+            "c15b28807174-6"
+          ]
+        },
+        {
+          "event": "tool_completed",
+          "at": "2026-12-06T18:39:42.501228+00:00",
+          "role": "lead",
+          "tool": "run_revision_auditor",
+          "status": "completed"
+        },
+        {
+          "event": "evidence_collected",
+          "at": "2026-12-06T18:39:42.501238+00:00",
+          "role": "lead",
+          "tool": "run_revision_auditor",
+          "evidence_ids": [
+            "c15b28807174-4",
+            "c15b28807174-1",
+            "c15b28807174-2",
+            "c15b28807174-3",
+            "c15b28807174-7",
+            "c15b28807174-5",
+            "c15b28807174-6"
+          ]
+        },
+        {
+          "event": "run_finished",
+          "at": "2026-12-06T18:39:44.290936+00:00",
+          "status": "completed"
+        }
+      ],
+      "duration_seconds": 17.887480916979257
+    }
+  ]
+}
