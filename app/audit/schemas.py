@@ -9,6 +9,7 @@ from enum import StrEnum
 
 from app.data.dataset_builder import FEATURES, VERSIONS
 from app.data.forecast_schedule import ForecastScheduleSpec
+from app.audit.remediation_schema import RemediationRequest
 from app.modeling.metric_engine import DEFAULT_MAX_ROWS, MAX_ROWS, prepare_prediction_output
 from app.modeling.model_specification import EVALUATION_MODES, EvaluationConfiguration, ModelSpecification
 
@@ -101,11 +102,18 @@ class AuditRequest:
     evaluation_mode: str | None = None
     prediction_outputs: tuple = ()
     maximum_prediction_rows: int = DEFAULT_MAX_ROWS
+    remediation: RemediationRequest | None = None
 
     @property
     def selected_evaluation_mode(self):
-        return self.evaluation_mode or ("predefined_experiment" if self.mode == "demo"
-                                        and "model_impact" in self.dimensions and self.evaluation_configuration is not None else None)
+        if self.evaluation_mode:
+            return self.evaluation_mode
+        if "model_impact" in self.dimensions:
+            if self.mode == "demo" and (self.evaluation_configuration is not None or self.remediation):
+                return "predefined_experiment"
+            if self.mode == "custom" and self.remediation and self.remediation.include_remediation_recommendations:
+                return "evaluation_plan"
+        return None
 
     def __post_init__(self):
         if self.granularity not in ("single_cutoff", "historical_schedule") or self.depth not in ("quick_check", "full_feature_audit"):
@@ -120,6 +128,8 @@ class AuditRequest:
         if self.evaluation_mode not in (None, *EVALUATION_MODES) or (
                 self.evaluation_mode and "model_impact" not in self.dimensions):
             raise ValueError("An evaluation mode requires a model-impact request.")
+        if self.remediation is not None and not isinstance(self.remediation, RemediationRequest):
+            raise ValueError("Use a typed remediation request.")
         if type(self.maximum_prediction_rows) is not int or not 1 <= self.maximum_prediction_rows <= MAX_ROWS:
             raise ValueError("Invalid maximum evaluation row count.")
         if not isinstance(self.prediction_outputs, (list, tuple)) or len(self.prediction_outputs) > 3 or (

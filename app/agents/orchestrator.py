@@ -10,6 +10,7 @@ from uuid import uuid4
 from app.agents.availability_agent import run_availability_audit
 from app.agents.context import AgentExecution, RunContext, ScopedFred
 from app.agents.model_impact_agent import ImpactRequest, ModelImpactResult, run_model_impact_analysis
+from app.agents.report import build_report
 from app.agents.revision_agent import run_revision_audit
 from app.audit.schemas import AuditRequest, HistoricalAgentResult, SpecialistAgentResult, json_data
 from app.agents.runtime import run_historical_specialist
@@ -56,6 +57,12 @@ class Orchestrator:
         elif (plan.mode == "demo" and plan.features and {"availability", "revision"} <= set(plan.dimensions)
               and any(not any(item.role == role for item in ctx.specialists) for role in ("availability", "revision"))):
             raise ValueError("Review availability and revision specialist results before starting full demo model impact.")
+        audit = ctx.validation.request if ctx.validation else None
+        remediation = audit.remediation if audit else None
+        if model_impact and remediation and any(
+                not any(item.role == role and index in item.feature_indices for item in ctx.specialists)
+                for role in plan.dimensions if role in ("availability", "revision") for index in range(len(plan.features))):
+            raise ValueError("Review the requested feature audit evidence before remediation.")
 
         follow_up = any(role in item["roles"] and (model_impact or bool(set(indices) & set(item["feature_indices"])))
                         for role in roles for item in ctx.routes)
@@ -64,7 +71,6 @@ class Orchestrator:
             raise ValueError("The requested model-impact topic is outside the validated scope.")
         if model_impact:
             validated = ctx.validation
-            audit = validated.request if validated else None
             impact_request = ImpactRequest(topic, "custom_evaluation" if custom_evaluation else
                                            "separate_demo_reference" if plan.reference_only else "predefined_demo",
                                            plan.impact_cutoffs, include_feature_revision=topic == "overall" and
@@ -73,7 +79,10 @@ class Orchestrator:
                                            model_specification=validated.evaluation.get("model_specification") if validated else None,
                                            evaluation_configuration=audit.evaluation_configuration if audit else None,
                                            prediction_outputs=audit.prediction_outputs if custom_evaluation else (),
-                                           maximum_prediction_rows=audit.maximum_prediction_rows if audit else DEFAULT_MAX_ROWS)
+                                           maximum_prediction_rows=audit.maximum_prediction_rows if audit else DEFAULT_MAX_ROWS,
+                                           remediation=remediation,
+                                           risk_context=json_data(build_report(ctx, include_remediation=False))
+                                           if remediation and custom_evaluation else None)
         previous = self._covered(roles, indices, focus, topic)
         if previous:
             ctx.emit("investigation_reused", roles=roles, feature_indices=indices, evidence_ids=previous)
@@ -130,7 +139,7 @@ class Orchestrator:
             for finding in result.findings:
                 if role == "model_impact":
                     data = finding.results
-                    keys = ("readiness", "sample_size", "evaluation_mode") if custom_evaluation else (
+                    keys = ("readiness", "sample_size", "evaluation_mode") if custom_evaluation or "remediation" in data else (
                         "metrics", "comparison_direction", "evaluation_cutoffs", "minimum_training_rows", "maximum_training_rows")
                     summary = {key: data[key] for key in keys if key in data}
                     brief.append({"category": finding.category, "scope": finding.scope, "evidence_ids": finding.evidence_ids[:1],
@@ -167,6 +176,9 @@ class Orchestrator:
                     ids.extend(previous)
                 continue
             if role == "model_impact":
+                if topic == "remediation":
+                    return tuple(key for item in completed for finding in item.result.findings
+                                 if finding.category == "inspect_remediation_experiment" for key in finding.evidence_ids)
                 if ctx.plan.evaluation_mode in ("evaluation_plan", "provided_predictions"):
                     return tuple(key for item in completed for finding in item.result.findings for key in finding.evidence_ids)
                 required = {"overall": {"inspect_experiment_specification", "compare_model_performance"},

@@ -54,6 +54,9 @@ def validate_audit_request(request, client_factory, *, historical_budget=Histori
     result = ValidatedAudit(request, mode)
     dimensions = request.dimensions
     evaluation_mode = request.selected_evaluation_mode
+    if request.remediation and request.remediation.inspect_predefined_remediation and (
+            mode != "demo" or "model_impact" not in dimensions or evaluation_mode != "predefined_experiment"):
+        return _failure(result, "unsupported_evaluation", "Saved remediation requires demo model impact in predefined experiment mode.")
     if evaluation_mode:
         result.evaluation = {"evaluation_mode": evaluation_mode, "model_specification": request.model_specification,
                              "evaluation_configuration": request.evaluation_configuration}

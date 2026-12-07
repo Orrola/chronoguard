@@ -4,6 +4,9 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from app.agents.lead_agent import run_audit
+from app.audit.remediation import get_remediation_recommendations, inspect_remediation_capabilities
+from app.audit.remediation_experiment import compare_remediation_results, inspect_out_of_time_validation, inspect_saved_remediation_experiment
+from app.audit.remediation_schema import RemediationRequest
 from app.audit.schemas import AuditRequest, FeatureAuditSpec, json_data
 from app.audit.validation import validate_audit_request
 from app.data.catalog import get_indicator_coverage, list_indicator_catalog, list_observation_periods, resolve_indicator, search_indicators
@@ -26,7 +29,7 @@ def _day(value):
 def request_from_json(payload, *, maximum_prediction_rows=DEFAULT_MAX_ROWS):
     """Construct typed, validated request fields from a JSON object."""
     top = {"mode", "granularity", "depth", "dimensions", "forecast_cutoff", "schedule", "features", "instructions",
-           "model_specification", "evaluation_configuration", "evaluation_mode", "prediction_outputs"}
+           "model_specification", "evaluation_configuration", "evaluation_mode", "prediction_outputs", "remediation"}
     fields = {"name", "series_id", "observation_start", "observation_end", "usage", "measurement", "actual_vintage",
               "actual_values", "demo_version", "comparison_vintage"}
     try:
@@ -51,12 +54,14 @@ def request_from_json(payload, *, maximum_prediction_rows=DEFAULT_MAX_ROWS):
             raise ValueError("Audit dimensions must be an array of names.")
         model = payload.get("model_specification")
         configuration = payload.get("evaluation_configuration")
+        remediation = payload.get("remediation")
         return AuditRequest(_day(payload.get("forecast_cutoff")), tuple(features), payload.get("mode", "custom"),
                             payload.get("granularity", "single_cutoff"), tuple(dimensions), payload.get("depth", "quick_check"),
                             schedule, payload.get("instructions", ""),
                             ModelSpecification(**model) if model is not None else None,
                             EvaluationConfiguration.from_json(configuration) if configuration is not None else None,
-                            payload.get("evaluation_mode"), payload.get("prediction_outputs", ()), maximum_prediction_rows)
+                            payload.get("evaluation_mode"), payload.get("prediction_outputs", ()), maximum_prediction_rows,
+                            RemediationRequest(**remediation) if remediation is not None else None)
     except (TypeError, KeyError, InvalidOperation):
         raise ValueError("Invalid structured audit input.") from None
 

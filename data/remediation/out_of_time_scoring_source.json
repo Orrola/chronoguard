@@ -1,0 +1,96 @@
+{
+  "scoring_read": {
+    "metadata": {
+      "series_id": "GS10",
+      "title": "Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity, Quoted on an Investment Basis",
+      "units": "Percent",
+      "frequency": "Monthly",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "observation_start": "1953-04-01",
+      "observation_end": "2026-11-01",
+      "realtime_start": "2026-12-06",
+      "realtime_end": "2026-12-06",
+      "retrieval": {
+        "source_endpoint": "/fred/series",
+        "query_mode": "metadata",
+        "retrieved_at": "2026-12-07T03:18:00.440017+00:00",
+        "requested_as_of": "2026-12-06"
+      }
+    },
+    "observation_start": "2026-01-01",
+    "observation_end": "2026-09-01",
+    "observations": [
+      {
+        "observation_date": "2026-01-01",
+        "value": "4.21",
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "first_recorded_release_date": null
+      },
+      {
+        "observation_date": "2026-02-01",
+        "value": "4.13",
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "first_recorded_release_date": null
+      },
+      {
+        "observation_date": "2026-03-01",
+        "value": "4.25",
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "first_recorded_release_date": null
+      },
+      {
+        "observation_date": "2026-04-01",
+        "value": "4.32",
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "first_recorded_release_date": null
+      },
+      {
+        "observation_date": "2026-05-01",
+        "value": "4.48",
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "first_recorded_release_date": null
+      },
+      {
+        "observation_date": "2026-06-01",
+        "value": "4.47",
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "first_recorded_release_date": null
+      },
+      {
+        "observation_date": "2026-07-01",
+        "value": "4.6",
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "first_recorded_release_date": null
+      },
+      {
+        "observation_date": "2026-08-01",
+        "value": "4.68",
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "first_recorded_release_date": null
+      },
+      {
+        "observation_date": "2026-09-01",
+        "value": "4.99",
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "first_recorded_release_date": null
+      }
+    ],
+    "retrieval": {
+      "source_endpoint": "/fred/series/observations",
+      "query_mode": "as_of",
+      "retrieved_at": "2026-12-07T03:17:59.738398+00:00",
+      "requested_as_of": "2026-12-06"
+    }
+  },
+  "scoring_vintage": "2026-12-06",
+  "http_requests": 2
+}

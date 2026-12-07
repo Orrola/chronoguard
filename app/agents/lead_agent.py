@@ -9,6 +9,7 @@ from time import monotonic
 
 from app.agents.context import AuditPlan, ExecutionBudget, LeadRequest, RunContext
 from app.agents.model_impact_agent import ImpactRequest, TOPICS
+from app.audit.remediation_schema import RemediationRequest
 from app.agents.orchestrator import Orchestrator
 from app.agents.report import AuditReport, QUESTIONS, build_report
 from app.agents.runtime import ToolReply, _declaration, bounded_loop
@@ -386,6 +387,24 @@ def _safe_user_text(text):
 def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budget=ExecutionBudget(),
               agents=None, demo_root=DEMO_ROOT, on_progress=None, historical_budget=HistoricalBudget()) -> LeadResult:
     """Run a bounded Lead investigation using natural language and optional structured inputs."""
+    if isinstance(request, str) and len(request) <= 2400 and re.search(
+            r"\b(?:model d|(?:saved|predefined|chronoguard)\s+(?:pit\s+)?remediation)\b", request, re.IGNORECASE
+    ) and not re.search(r"\b(?:my|our|customer|private|custom|proprietary)\s+model\b", request, re.IGNORECASE):
+        topics = tuple(name for pattern, name in ((r"risk.aware|weights", "risk_weights"), (r"out.of.time|2026", "out_of_time"),
+                                                  (r"ablation|feature selection", "feature_selection"))
+                       if re.search(pattern, request, re.IGNORECASE)) or ("experiment",)
+        full_demo = _demo_requested(request) and re.search(r"\b(?:full|complete)\b", request, re.IGNORECASE)
+        dates = _mentions(request)
+        valid_cutoffs = set(forecast_cutoffs())
+        if full_demo and (not dates or len(dates) == 1 and dates <= valid_cutoffs):
+            cutoff = next(iter(dates), LAST_CUTOFF)
+            features = tuple(FeatureAuditSpec(item.name, demo_version="point_in_time") for item in FEATURES)
+            request = AuditRequest(cutoff, features, mode="demo", dimensions=DIMENSIONS,
+                                   remediation=RemediationRequest(True, True, topics))
+        elif not (full_demo or _required(request, ()) & {"availability", "revision"} and dates):
+            # The saved experiment has a fixed sample selected by the structured interface.
+            request = AuditRequest(None, (), mode="demo", dimensions=("model_impact",),
+                                   remediation=RemediationRequest(False, True, topics))
     if isinstance(request, AuditRequest):
         request = LeadRequest(request.instructions or "Audit the validated structured request.", request, request.dimensions)
     request = LeadRequest(request) if isinstance(request, str) else request
@@ -421,7 +440,10 @@ def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budge
             ctx.emit("run_finished", status=ctx.status)
             return LeadResult(build_report(ctx), ctx, backend.model, 0, (), None)
         topic = "overall"
-        if (structured_request.dimensions == ("model_impact",) and
+        if (structured_request.remediation and structured_request.remediation.inspect_predefined_remediation
+                and structured_request.dimensions == ("model_impact",) and structured_request.evaluation_configuration is None):
+            topic = "remediation"
+        elif (structured_request.dimensions == ("model_impact",) and
                 structured_request.selected_evaluation_mode not in ("evaluation_plan", "provided_predictions") and
                 structured_request.evaluation_configuration is None):
             text = structured_request.instructions.lower()
@@ -607,6 +629,8 @@ def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budge
                         "schedule_query_plan": ctx.validation.query_plan})
         if ctx.plan.evaluation_mode:
             context["authorized_evaluation_mode"] = ctx.plan.evaluation_mode
+        if ctx.validation.request.remediation:
+            context["remediation_requested"] = True
     def lead_event(event, **fields):
         if fields.get("tool") != "submit_report":
             ctx.emit(event, role="lead", **fields)
@@ -614,6 +638,10 @@ def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budge
     instructions = INSTRUCTIONS + ("\nThis structured scope is already validated. Do not call set_scope or infer dates and usage from prose. "
                                    "Call only the requested specialist routes, with the given feature indices and authorized topic. "
                                    "A historical schedule uses the same specialist routing tools; accept their batch evidence IDs." if authoritative else "")
+    if authoritative and ctx.validation.request.remediation:
+        instructions += (" For remediation, delegate only the authorized model-impact topic when model impact is requested. "
+                         "Finish the requested feature audits before delegating remediation. "
+                         "Do not promise performance gains or infer model training.")
     loop = bounded_loop(model, instructions, context, declarations, execute, submit, terminal="submit_report",
                         max_rounds=budget.lead_rounds, max_tools=budget.total_tools, corrections=budget.corrections,
                         deadline=ctx.deadline, on_event=lead_event)

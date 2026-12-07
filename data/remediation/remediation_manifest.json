@@ -1,0 +1,44 @@
+{
+  "experiment_id": "chronoguard_pit_remediation_v1",
+  "generated_at": "2026-12-07T03:18:00.448889+00:00",
+  "protocol_sha256": "312cfcacb76a9aba3c2f7ba2ba2266a47797c4b046c7467fcb20692a509edca9",
+  "input_sha256": {
+    "backtest_manifest.json": "d9733346204a080e526e7a3a704829a1c8d926cfc6da36bbdcbd97ed2fa1a1ca",
+    "backtest_predictions.csv": "89b9819ae1e3907de078fbaebcc92c62a9d3923cac5e71269f9680a1938fe6bf",
+    "build_manifest.json": "9d67daf823cfd9f11dc4d2b8cc4aec84e8e86dadb8724520bfcfa990eab3d0d1",
+    "feature_provenance.csv": "044244c8e7d90f1c4a4877ab5da0bf0c1f95f41ad2731ee1a1f15430e5cb48f1",
+    "target_provenance.csv": "e03b54cc6f7c89388a6360d9dc80d696c6fa503ad9cefd3d5f423ad8afabdd68",
+    "naive_aligned.csv": "434db2f68c31c3d078487d08ad703e480158600093d98ca2764a358b95d97b4d",
+    "lag_adjusted_aligned.csv": "4d79e0c76fdfa0f515bf66e22afb02e42967cf67f71c5f3580d69dbf2ca391a5",
+    "point_in_time_aligned.csv": "d4f8bb1cfb716407fdf81aee926e639dc5380165467ba1673b2fbcef85b75239"
+  },
+  "artifact_sha256": {
+    "coefficient_diagnostics.csv": "5d3748c2787c2249ad2696ccf7ae4d29eeb3e425ef485762e89c2a53c0070d51",
+    "feature_risk_pairs.csv.gz": "0959f4c42e0217a7df19658477f0fad6524735977dc657bd843fa79e0e807a56",
+    "feature_risk_summary.csv": "03a8b280191a52b598ea096f7eabc953786a2d0b4c63a803244967a0af483023",
+    "fitting_inputs.json.gz": "ed55be2b36ad0d24983ff0e09ff4754b7e3a6efdab23ca219bb2eb55248d988b",
+    "historical_predictions.csv": "5f61fdaf803a800ab33c4ebd8ecee8b7590b0aeeaff4bb569e662f3592db3d1e",
+    "historical_results.json": "f65458e842e0108a93a72d62da2735598697c2cc2ac9c12d6ebcfeb004cbbfcf",
+    "inner_validation.csv": "b8ce26b660d6d4bb8dc416f5bf6120a64f33e1f17a858ee351f9dd7e5ab13b2d",
+    "out_of_time_feature_provenance.json.gz": "1e4b03dff8bffa63cc5def266da2017848ad09112331e65726a5e76d10184fe1",
+    "out_of_time_predictions.csv": "ab809ea0b0bb927b2191dcde138997a08ae23b5e3c0b7192963520e1ebfbd77e",
+    "out_of_time_results.json": "e28bbe1dbdcff3bc3e6103c1e69f29b3de3a428e75351f080438eccd6d37b912",
+    "out_of_time_scoring_source.json": "68b5dbd806c625efc4929964323dfb4e53d5fd638fbe3d2ff977c79ba726aefa",
+    "pre_scoring_forecasts.json.gz": "4b79c84fce728568f603d076b746d74ee2956696896e3b022458dc73ccecc95d",
+    "remediation_protocol.json": "312cfcacb76a9aba3c2f7ba2ba2266a47797c4b046c7467fcb20692a509edca9",
+    "remediation_protocol.sha256": "feb70935456c19504d74fb1bdbf05f6ae324db4e7f2af9aa4774f1707b93b810",
+    "selected_configurations.csv": "208cde7135d27ab436d1f8527c140d4431bdd8c0de97cf6e11a99b8a71562bb3",
+    "training_provenance.csv": "e2fc60ed6aa5335e90ea7d284bcaffc514bf37af952375d5d5c9558ac8755680"
+  },
+  "status": {
+    "historical": "evaluated",
+    "out_of_time": "partial_evaluation"
+  },
+  "limitations": [
+    "Historical outcomes were inspected before this protocol and are retrospective development evidence.",
+    "The 2026 evaluation is supplementary; the matched sample is too small for inference about long-run superiority.",
+    "The intervention comparison is descriptive and does not identify causal feature effects.",
+    "A neutral penalty represents insufficient archive evidence when coverage thresholds are not met.",
+    "No model is fitted when an agent reads these artifacts."
+  ]
+}

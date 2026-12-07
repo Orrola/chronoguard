@@ -1,0 +1,2272 @@
+{
+  "sample_size": 19,
+  "matched_origins": [
+    "2021-03-31",
+    "2021-06-30",
+    "2021-09-30",
+    "2021-12-31",
+    "2022-03-31",
+    "2022-06-30",
+    "2022-09-30",
+    "2022-12-31",
+    "2023-03-31",
+    "2023-06-30",
+    "2023-09-30",
+    "2023-12-31",
+    "2024-03-31",
+    "2024-06-30",
+    "2024-09-30",
+    "2024-12-31",
+    "2025-03-31",
+    "2025-06-30",
+    "2025-09-30"
+  ],
+  "unscored_origins": [],
+  "metrics": {
+    "C_point_in_time_ols": {
+      "mse": 1.3640275998751108,
+      "rmse": 1.167915921577881,
+      "mae": 1.0472227868830775,
+      "r_squared": -0.21713141389117285,
+      "mean_signed_error": -0.4048268148540331
+    },
+    "D1_ablation_selected": {
+      "mse": 1.133902869587771,
+      "rmse": 1.0648487543251253,
+      "mae": 0.9389791221616329,
+      "r_squared": -0.011789499716122753,
+      "mean_signed_error": -0.46929003546341863
+    },
+    "D2_standard_ridge": {
+      "mse": 1.1216972460706984,
+      "rmse": 1.0591020942622569,
+      "mae": 0.9814092709757182,
+      "r_squared": -0.0008983360694938547,
+      "mean_signed_error": -0.5756087936744381
+    },
+    "D3_risk_aware_ridge": {
+      "mse": 1.1094339787841043,
+      "rmse": 1.0532967192506129,
+      "mae": 0.9621000411989783,
+      "r_squared": 0.010044263517804963,
+      "mean_signed_error": -0.6231657157211599
+    },
+    "ablation_all": {
+      "mse": 1.3640275998751108,
+      "rmse": 1.167915921577881,
+      "mae": 1.0472227868830775,
+      "r_squared": -0.21713141389117285,
+      "mean_signed_error": -0.4048268148540331
+    },
+    "ablation_exclude_gdp_growth": {
+      "mse": 1.1241939908435206,
+      "rmse": 1.060280147340089,
+      "mae": 0.9573552846073813,
+      "r_squared": -0.0031261989776554255,
+      "mean_signed_error": -0.4895127849364254
+    },
+    "ablation_exclude_inflation_yoy": {
+      "mse": 1.327159974395335,
+      "rmse": 1.1520242941862533,
+      "mae": 0.9646065948886173,
+      "r_squared": -0.18423417256620378,
+      "mean_signed_error": -0.636118262496959
+    },
+    "ablation_exclude_unemployment_rate": {
+      "mse": 0.9571205512838814,
+      "rmse": 0.9783253810894826,
+      "mae": 0.8846724399386207,
+      "r_squared": 0.14595460535028004,
+      "mean_signed_error": -0.40551488290555016
+    },
+    "ablation_exclude_federal_funds_rate": {
+      "mse": 2.073532896291045,
+      "rmse": 1.4399766999125525,
+      "mae": 1.3553132254885412,
+      "r_squared": -0.8502279763574077,
+      "mean_signed_error": -0.9118997839567112
+    },
+    "D_selected": {
+      "mse": 1.1147908172201537,
+      "rmse": 1.055836548533983,
+      "mae": 0.9183421524328426,
+      "r_squared": 0.005264318932920786,
+      "mean_signed_error": -0.505377484699505
+    }
+  },
+  "comparisons": [
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D1_ablation_selected",
+      "metric": "mse",
+      "baseline_value": 1.3640275998751108,
+      "candidate_value": 1.133902869587771,
+      "signed_candidate_minus_baseline": -0.2301247302873397,
+      "absolute_difference": 0.2301247302873397,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D1_ablation_selected",
+      "metric": "rmse",
+      "baseline_value": 1.167915921577881,
+      "candidate_value": 1.0648487543251253,
+      "signed_candidate_minus_baseline": -0.10306716725275566,
+      "absolute_difference": 0.10306716725275566,
+      "relative_improvement": 0.088248790301197,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D1_ablation_selected",
+      "metric": "mae",
+      "baseline_value": 1.0472227868830775,
+      "candidate_value": 0.9389791221616329,
+      "signed_candidate_minus_baseline": -0.10824366472144453,
+      "absolute_difference": 0.10824366472144453,
+      "relative_improvement": 0.10336259492941109,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D1_ablation_selected",
+      "metric": "r_squared",
+      "baseline_value": -0.21713141389117285,
+      "candidate_value": -0.011789499716122753,
+      "signed_candidate_minus_baseline": 0.2053419141750501,
+      "absolute_difference": 0.2053419141750501,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D2_standard_ridge",
+      "metric": "mse",
+      "baseline_value": 1.3640275998751108,
+      "candidate_value": 1.1216972460706984,
+      "signed_candidate_minus_baseline": -0.24233035380441237,
+      "absolute_difference": 0.24233035380441237,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D2_standard_ridge",
+      "metric": "rmse",
+      "baseline_value": 1.167915921577881,
+      "candidate_value": 1.0591020942622569,
+      "signed_candidate_minus_baseline": -0.10881382731562406,
+      "absolute_difference": 0.10881382731562406,
+      "relative_improvement": 0.0931692301690811,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D2_standard_ridge",
+      "metric": "mae",
+      "baseline_value": 1.0472227868830775,
+      "candidate_value": 0.9814092709757182,
+      "signed_candidate_minus_baseline": -0.06581351590735929,
+      "absolute_difference": 0.06581351590735929,
+      "relative_improvement": 0.0628457637970662,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D2_standard_ridge",
+      "metric": "r_squared",
+      "baseline_value": -0.21713141389117285,
+      "candidate_value": -0.0008983360694938547,
+      "signed_candidate_minus_baseline": 0.216233077821679,
+      "absolute_difference": 0.216233077821679,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D3_risk_aware_ridge",
+      "metric": "mse",
+      "baseline_value": 1.3640275998751108,
+      "candidate_value": 1.1094339787841043,
+      "signed_candidate_minus_baseline": -0.2545936210910065,
+      "absolute_difference": 0.2545936210910065,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D3_risk_aware_ridge",
+      "metric": "rmse",
+      "baseline_value": 1.167915921577881,
+      "candidate_value": 1.0532967192506129,
+      "signed_candidate_minus_baseline": -0.11461920232726808,
+      "absolute_difference": 0.11461920232726808,
+      "relative_improvement": 0.09813994330380815,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D3_risk_aware_ridge",
+      "metric": "mae",
+      "baseline_value": 1.0472227868830775,
+      "candidate_value": 0.9621000411989783,
+      "signed_candidate_minus_baseline": -0.08512274568409917,
+      "absolute_difference": 0.08512274568409917,
+      "relative_improvement": 0.08128427565776711,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D3_risk_aware_ridge",
+      "metric": "r_squared",
+      "baseline_value": -0.21713141389117285,
+      "candidate_value": 0.010044263517804963,
+      "signed_candidate_minus_baseline": 0.22717567740897782,
+      "absolute_difference": 0.22717567740897782,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_all",
+      "metric": "mse",
+      "baseline_value": 1.3640275998751108,
+      "candidate_value": 1.3640275998751108,
+      "signed_candidate_minus_baseline": 0.0,
+      "absolute_difference": 0.0,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "no_material_observed_difference",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_all",
+      "metric": "rmse",
+      "baseline_value": 1.167915921577881,
+      "candidate_value": 1.167915921577881,
+      "signed_candidate_minus_baseline": 0.0,
+      "absolute_difference": 0.0,
+      "relative_improvement": -0.0,
+      "direction": "minimize",
+      "observed_status": "no_material_observed_difference",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_all",
+      "metric": "mae",
+      "baseline_value": 1.0472227868830775,
+      "candidate_value": 1.0472227868830775,
+      "signed_candidate_minus_baseline": 0.0,
+      "absolute_difference": 0.0,
+      "relative_improvement": -0.0,
+      "direction": "minimize",
+      "observed_status": "no_material_observed_difference",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_all",
+      "metric": "r_squared",
+      "baseline_value": -0.21713141389117285,
+      "candidate_value": -0.21713141389117285,
+      "signed_candidate_minus_baseline": 0.0,
+      "absolute_difference": 0.0,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "no_material_observed_difference",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_gdp_growth",
+      "metric": "mse",
+      "baseline_value": 1.3640275998751108,
+      "candidate_value": 1.1241939908435206,
+      "signed_candidate_minus_baseline": -0.23983360903159023,
+      "absolute_difference": 0.23983360903159023,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_gdp_growth",
+      "metric": "rmse",
+      "baseline_value": 1.167915921577881,
+      "candidate_value": 1.060280147340089,
+      "signed_candidate_minus_baseline": -0.10763577423779203,
+      "absolute_difference": 0.10763577423779203,
+      "relative_improvement": 0.09216055047213814,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_gdp_growth",
+      "metric": "mae",
+      "baseline_value": 1.0472227868830775,
+      "candidate_value": 0.9573552846073813,
+      "signed_candidate_minus_baseline": -0.08986750227569618,
+      "absolute_difference": 0.08986750227569618,
+      "relative_improvement": 0.08581507526509724,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_gdp_growth",
+      "metric": "r_squared",
+      "baseline_value": -0.21713141389117285,
+      "candidate_value": -0.0031261989776554255,
+      "signed_candidate_minus_baseline": 0.21400521491351743,
+      "absolute_difference": 0.21400521491351743,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_inflation_yoy",
+      "metric": "mse",
+      "baseline_value": 1.3640275998751108,
+      "candidate_value": 1.327159974395335,
+      "signed_candidate_minus_baseline": -0.036867625479775734,
+      "absolute_difference": 0.036867625479775734,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_inflation_yoy",
+      "metric": "rmse",
+      "baseline_value": 1.167915921577881,
+      "candidate_value": 1.1520242941862533,
+      "signed_candidate_minus_baseline": -0.01589162739162764,
+      "absolute_difference": 0.01589162739162764,
+      "relative_improvement": 0.013606824856157187,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_inflation_yoy",
+      "metric": "mae",
+      "baseline_value": 1.0472227868830775,
+      "candidate_value": 0.9646065948886173,
+      "signed_candidate_minus_baseline": -0.08261619199446013,
+      "absolute_difference": 0.08261619199446013,
+      "relative_improvement": 0.0788907508786707,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_inflation_yoy",
+      "metric": "r_squared",
+      "baseline_value": -0.21713141389117285,
+      "candidate_value": -0.18423417256620378,
+      "signed_candidate_minus_baseline": 0.03289724132496907,
+      "absolute_difference": 0.03289724132496907,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_unemployment_rate",
+      "metric": "mse",
+      "baseline_value": 1.3640275998751108,
+      "candidate_value": 0.9571205512838814,
+      "signed_candidate_minus_baseline": -0.4069070485912294,
+      "absolute_difference": 0.4069070485912294,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_unemployment_rate",
+      "metric": "rmse",
+      "baseline_value": 1.167915921577881,
+      "candidate_value": 0.9783253810894826,
+      "signed_candidate_minus_baseline": -0.1895905404883983,
+      "absolute_difference": 0.1895905404883983,
+      "relative_improvement": 0.16233235371280594,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_unemployment_rate",
+      "metric": "mae",
+      "baseline_value": 1.0472227868830775,
+      "candidate_value": 0.8846724399386207,
+      "signed_candidate_minus_baseline": -0.1625503469444568,
+      "absolute_difference": 0.1625503469444568,
+      "relative_improvement": 0.15522040675629947,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_unemployment_rate",
+      "metric": "r_squared",
+      "baseline_value": -0.21713141389117285,
+      "candidate_value": 0.14595460535028004,
+      "signed_candidate_minus_baseline": 0.3630860192414529,
+      "absolute_difference": 0.3630860192414529,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_federal_funds_rate",
+      "metric": "mse",
+      "baseline_value": 1.3640275998751108,
+      "candidate_value": 2.073532896291045,
+      "signed_candidate_minus_baseline": 0.7095052964159343,
+      "absolute_difference": 0.7095052964159343,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "observed_deterioration",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_federal_funds_rate",
+      "metric": "rmse",
+      "baseline_value": 1.167915921577881,
+      "candidate_value": 1.4399766999125525,
+      "signed_candidate_minus_baseline": 0.27206077833467157,
+      "absolute_difference": 0.27206077833467157,
+      "relative_improvement": -0.2329455171457131,
+      "direction": "minimize",
+      "observed_status": "observed_deterioration",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_federal_funds_rate",
+      "metric": "mae",
+      "baseline_value": 1.0472227868830775,
+      "candidate_value": 1.3553132254885412,
+      "signed_candidate_minus_baseline": 0.3080904386054637,
+      "absolute_difference": 0.3080904386054637,
+      "relative_improvement": -0.29419760767663855,
+      "direction": "minimize",
+      "observed_status": "observed_deterioration",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "ablation_exclude_federal_funds_rate",
+      "metric": "r_squared",
+      "baseline_value": -0.21713141389117285,
+      "candidate_value": -0.8502279763574077,
+      "signed_candidate_minus_baseline": -0.6330965624662348,
+      "absolute_difference": 0.6330965624662348,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "observed_deterioration",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D_selected",
+      "metric": "mse",
+      "baseline_value": 1.3640275998751108,
+      "candidate_value": 1.1147908172201537,
+      "signed_candidate_minus_baseline": -0.24923678265495708,
+      "absolute_difference": 0.24923678265495708,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D_selected",
+      "metric": "rmse",
+      "baseline_value": 1.167915921577881,
+      "candidate_value": 1.055836548533983,
+      "signed_candidate_minus_baseline": -0.11207937304389803,
+      "absolute_difference": 0.11207937304389803,
+      "relative_improvement": 0.09596527538769765,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D_selected",
+      "metric": "mae",
+      "baseline_value": 1.0472227868830775,
+      "candidate_value": 0.9183421524328426,
+      "signed_candidate_minus_baseline": -0.1288806344502349,
+      "absolute_difference": 0.1288806344502349,
+      "relative_improvement": 0.12306897449570531,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "C_point_in_time_ols",
+      "candidate": "D_selected",
+      "metric": "r_squared",
+      "baseline_value": -0.21713141389117285,
+      "candidate_value": 0.005264318932920786,
+      "signed_candidate_minus_baseline": 0.22239573282409364,
+      "absolute_difference": 0.22239573282409364,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "D2_standard_ridge",
+      "candidate": "D3_risk_aware_ridge",
+      "metric": "mse",
+      "baseline_value": 1.1216972460706984,
+      "candidate_value": 1.1094339787841043,
+      "signed_candidate_minus_baseline": -0.012263267286594104,
+      "absolute_difference": 0.012263267286594104,
+      "relative_improvement": null,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "D2_standard_ridge",
+      "candidate": "D3_risk_aware_ridge",
+      "metric": "rmse",
+      "baseline_value": 1.0591020942622569,
+      "candidate_value": 1.0532967192506129,
+      "signed_candidate_minus_baseline": -0.005805375011644021,
+      "absolute_difference": 0.005805375011644021,
+      "relative_improvement": 0.005481412078301945,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "D2_standard_ridge",
+      "candidate": "D3_risk_aware_ridge",
+      "metric": "mae",
+      "baseline_value": 0.9814092709757182,
+      "candidate_value": 0.9621000411989783,
+      "signed_candidate_minus_baseline": -0.019309229776739878,
+      "absolute_difference": 0.019309229776739878,
+      "relative_improvement": 0.019675002415192818,
+      "direction": "minimize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    },
+    {
+      "baseline": "D2_standard_ridge",
+      "candidate": "D3_risk_aware_ridge",
+      "metric": "r_squared",
+      "baseline_value": -0.0008983360694938547,
+      "candidate_value": 0.010044263517804963,
+      "signed_candidate_minus_baseline": 0.010942599587298818,
+      "absolute_difference": 0.010942599587298818,
+      "relative_improvement": null,
+      "direction": "maximize",
+      "observed_status": "observed_improvement",
+      "sample_size": 19
+    }
+  ],
+  "scope": "historical",
+  "status": "evaluated",
+  "selected_strategy_frequency": {
+    "D1_ablation_selected": 15,
+    "D3_risk_aware_ridge": 4
+  },
+  "selections": [
+    {
+      "origin": "2021-03-31",
+      "training_size": 23,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30"
+      ],
+      "inner_origins": [
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_federal_funds_rate",
+            0.0,
+            0.0
+          ],
+          0.9605747899343132
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            1.0,
+            0.0
+          ],
+          1.0417559327509622
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            1.0,
+            0.0
+          ],
+          1.0417559327509622
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_federal_funds_rate",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.9605747899343132
+    },
+    {
+      "origin": "2021-06-30",
+      "training_size": 24,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31"
+      ],
+      "inner_origins": [
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_federal_funds_rate",
+            0.0,
+            0.0
+          ],
+          4.913168504501881
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          3.6033449674977853
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            3.0
+          ],
+          2.169132419372505
+        ]
+      ],
+      "selected": [
+        "D3_risk_aware_ridge",
+        "all",
+        10.0,
+        3.0
+      ],
+      "selected_inner_rmse": 2.169132419372505
+    },
+    {
+      "origin": "2021-09-30",
+      "training_size": 25,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31"
+      ],
+      "inner_origins": [
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_federal_funds_rate",
+            0.0,
+            0.0
+          ],
+          5.06181198409169
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          3.5968332242470593
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            3.0
+          ],
+          2.092874605953219
+        ]
+      ],
+      "selected": [
+        "D3_risk_aware_ridge",
+        "all",
+        10.0,
+        3.0
+      ],
+      "selected_inner_rmse": 2.092874605953219
+    },
+    {
+      "origin": "2021-12-31",
+      "training_size": 26,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30"
+      ],
+      "inner_origins": [
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_unemployment_rate",
+            0.0,
+            0.0
+          ],
+          4.267782562719276
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          3.425674050430724
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            3.0
+          ],
+          2.0959120803229885
+        ]
+      ],
+      "selected": [
+        "D3_risk_aware_ridge",
+        "all",
+        10.0,
+        3.0
+      ],
+      "selected_inner_rmse": 2.0959120803229885
+    },
+    {
+      "origin": "2022-03-31",
+      "training_size": 27,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30"
+      ],
+      "inner_origins": [
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_inflation_yoy",
+            0.0,
+            0.0
+          ],
+          1.1831854764412806
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          0.9138179711115625
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            3.0
+          ],
+          0.7055366160222719
+        ]
+      ],
+      "selected": [
+        "D3_risk_aware_ridge",
+        "all",
+        10.0,
+        3.0
+      ],
+      "selected_inner_rmse": 0.7055366160222719
+    },
+    {
+      "origin": "2022-06-30",
+      "training_size": 28,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31"
+      ],
+      "inner_origins": [
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_inflation_yoy",
+            0.0,
+            0.0
+          ],
+          0.47373399152491286
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          0.8600729167495496
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            3.0
+          ],
+          0.6523024821177509
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_inflation_yoy",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.47373399152491286
+    },
+    {
+      "origin": "2022-09-30",
+      "training_size": 29,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31"
+      ],
+      "inner_origins": [
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_inflation_yoy",
+            0.0,
+            0.0
+          ],
+          0.5209710348139741
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          0.8415210561199981
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            3.0
+          ],
+          0.706078109186218
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_inflation_yoy",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.5209710348139741
+    },
+    {
+      "origin": "2022-12-31",
+      "training_size": 30,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30"
+      ],
+      "inner_origins": [
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_inflation_yoy",
+            0.0,
+            0.0
+          ],
+          0.6909293973461456
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          0.8093929581303984
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          0.8093929581303984
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_inflation_yoy",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.6909293973461456
+    },
+    {
+      "origin": "2023-03-31",
+      "training_size": 31,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30"
+      ],
+      "inner_origins": [
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_gdp_growth",
+            0.0,
+            0.0
+          ],
+          0.9719165724733451
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            0.1,
+            0.0
+          ],
+          1.00099070067581
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            0.1,
+            0.0
+          ],
+          1.00099070067581
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_gdp_growth",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.9719165724733451
+    },
+    {
+      "origin": "2023-06-30",
+      "training_size": 32,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31"
+      ],
+      "inner_origins": [
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_federal_funds_rate",
+            0.0,
+            0.0
+          ],
+          1.073929920279068
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            0.1,
+            0.0
+          ],
+          1.0991619388863103
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            0.1,
+            0.0
+          ],
+          1.0991619388863103
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_federal_funds_rate",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 1.073929920279068
+    },
+    {
+      "origin": "2023-09-30",
+      "training_size": 33,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31"
+      ],
+      "inner_origins": [
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_unemployment_rate",
+            0.0,
+            0.0
+          ],
+          0.9550199502799231
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            1.0,
+            0.0
+          ],
+          1.1564328408206126
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            1.0,
+            0.0
+          ],
+          1.1564328408206126
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_unemployment_rate",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.9550199502799231
+    },
+    {
+      "origin": "2023-12-31",
+      "training_size": 34,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31",
+        "2023-06-30"
+      ],
+      "inner_origins": [
+        "2022-12-31",
+        "2023-03-31",
+        "2023-06-30"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_unemployment_rate",
+            0.0,
+            0.0
+          ],
+          0.8918643193740695
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          1.2860177327218767
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          1.2860177327218767
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_unemployment_rate",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.8918643193740695
+    },
+    {
+      "origin": "2024-03-31",
+      "training_size": 35,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31",
+        "2023-06-30",
+        "2023-09-30"
+      ],
+      "inner_origins": [
+        "2023-03-31",
+        "2023-06-30",
+        "2023-09-30"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_unemployment_rate",
+            0.0,
+            0.0
+          ],
+          1.1902593877739187
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          1.5411208080604737
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          1.5411208080604737
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_unemployment_rate",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 1.1902593877739187
+    },
+    {
+      "origin": "2024-06-30",
+      "training_size": 36,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31",
+        "2023-06-30",
+        "2023-09-30",
+        "2023-12-31"
+      ],
+      "inner_origins": [
+        "2023-06-30",
+        "2023-09-30",
+        "2023-12-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_unemployment_rate",
+            0.0,
+            0.0
+          ],
+          1.2152521795534
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            10.0,
+            0.0
+          ],
+          1.5400917814303683
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            10.0,
+            3.0
+          ],
+          1.5025524776739725
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_unemployment_rate",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 1.2152521795534
+    },
+    {
+      "origin": "2024-09-30",
+      "training_size": 37,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31",
+        "2023-06-30",
+        "2023-09-30",
+        "2023-12-31",
+        "2024-03-31"
+      ],
+      "inner_origins": [
+        "2023-09-30",
+        "2023-12-31",
+        "2024-03-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_unemployment_rate",
+            0.0,
+            0.0
+          ],
+          1.0843397487760307
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            0.1,
+            0.0
+          ],
+          1.3050616100149777
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            1.0,
+            3.0
+          ],
+          1.2903118868685375
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_unemployment_rate",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 1.0843397487760307
+    },
+    {
+      "origin": "2024-12-31",
+      "training_size": 38,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31",
+        "2023-06-30",
+        "2023-09-30",
+        "2023-12-31",
+        "2024-03-31",
+        "2024-06-30"
+      ],
+      "inner_origins": [
+        "2023-12-31",
+        "2024-03-31",
+        "2024-06-30"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_unemployment_rate",
+            0.0,
+            0.0
+          ],
+          0.5932340341517424
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            0.1,
+            0.0
+          ],
+          0.7341070324826448
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            0.1,
+            3.0
+          ],
+          0.7325895081430379
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_unemployment_rate",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.5932340341517424
+    },
+    {
+      "origin": "2025-03-31",
+      "training_size": 39,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31",
+        "2023-06-30",
+        "2023-09-30",
+        "2023-12-31",
+        "2024-03-31",
+        "2024-06-30",
+        "2024-09-30"
+      ],
+      "inner_origins": [
+        "2024-03-31",
+        "2024-06-30",
+        "2024-09-30"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_unemployment_rate",
+            0.0,
+            0.0
+          ],
+          0.46739179652792895
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            0.1,
+            0.0
+          ],
+          0.5514916345761743
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            0.1,
+            3.0
+          ],
+          0.5503019326106738
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_unemployment_rate",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.46739179652792895
+    },
+    {
+      "origin": "2025-06-30",
+      "training_size": 40,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31",
+        "2023-06-30",
+        "2023-09-30",
+        "2023-12-31",
+        "2024-03-31",
+        "2024-06-30",
+        "2024-09-30",
+        "2024-12-31"
+      ],
+      "inner_origins": [
+        "2024-06-30",
+        "2024-09-30",
+        "2024-12-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_inflation_yoy",
+            0.0,
+            0.0
+          ],
+          0.40698107706355696
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            0.1,
+            0.0
+          ],
+          0.5133322894568905
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            0.1,
+            3.0
+          ],
+          0.512069474821477
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_inflation_yoy",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.40698107706355696
+    },
+    {
+      "origin": "2025-09-30",
+      "training_size": 41,
+      "training_origins": [
+        "2015-03-31",
+        "2015-06-30",
+        "2015-09-30",
+        "2015-12-31",
+        "2016-03-31",
+        "2016-06-30",
+        "2016-09-30",
+        "2016-12-31",
+        "2017-03-31",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-31",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-09-30",
+        "2018-12-31",
+        "2019-03-31",
+        "2019-06-30",
+        "2019-09-30",
+        "2019-12-31",
+        "2020-03-31",
+        "2020-06-30",
+        "2020-09-30",
+        "2020-12-31",
+        "2021-03-31",
+        "2021-06-30",
+        "2021-09-30",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-31",
+        "2023-03-31",
+        "2023-06-30",
+        "2023-09-30",
+        "2023-12-31",
+        "2024-03-31",
+        "2024-06-30",
+        "2024-09-30",
+        "2024-12-31",
+        "2025-03-31"
+      ],
+      "inner_origins": [
+        "2024-09-30",
+        "2024-12-31",
+        "2025-03-31"
+      ],
+      "winning_configurations": [
+        [
+          [
+            "D1_ablation_selected",
+            "exclude_inflation_yoy",
+            0.0,
+            0.0
+          ],
+          0.5488940316651959
+        ],
+        [
+          [
+            "D2_standard_ridge",
+            "all",
+            0.1,
+            0.0
+          ],
+          0.65461173546857
+        ],
+        [
+          [
+            "D3_risk_aware_ridge",
+            "all",
+            0.1,
+            3.0
+          ],
+          0.6533964601839839
+        ]
+      ],
+      "selected": [
+        "D1_ablation_selected",
+        "exclude_inflation_yoy",
+        0.0,
+        0.0
+      ],
+      "selected_inner_rmse": 0.5488940316651959
+    }
+  ],
+  "fit_failures": {},
+  "limitations": [
+    "Historical outcomes were inspected before this protocol and are retrospective development evidence.",
+    "The 2026 evaluation is supplementary; the matched sample is too small for inference about long-run superiority.",
+    "The intervention comparison is descriptive and does not identify causal feature effects.",
+    "A neutral penalty represents insufficient archive evidence when coverage thresholds are not met.",
+    "No model is fitted when an agent reads these artifacts."
+  ],
+  "baseline_reproduced_on_matched_sample": true,
+  "fitting_http_requests": 360,
+  "fitting_read_failures_and_retries": [
+    {
+      "cutoff": "2022-09-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "GS10"
+    },
+    {
+      "cutoff": "2022-12-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "A191RL1Q225SBEA"
+    },
+    {
+      "cutoff": "2022-12-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "CPIAUCSL"
+    },
+    {
+      "cutoff": "2022-12-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "UNRATE"
+    },
+    {
+      "cutoff": "2022-12-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "FEDFUNDS"
+    },
+    {
+      "cutoff": "2025-12-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "FEDFUNDS"
+    },
+    {
+      "cutoff": "2025-12-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "GS10"
+    },
+    {
+      "cutoff": "2026-03-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "A191RL1Q225SBEA"
+    },
+    {
+      "cutoff": "2026-03-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "CPIAUCSL"
+    },
+    {
+      "cutoff": "2026-03-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "UNRATE"
+    },
+    {
+      "cutoff": "2026-03-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "FEDFUNDS"
+    },
+    {
+      "cutoff": "2026-03-31",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "GS10"
+    },
+    {
+      "cutoff": "2026-06-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "A191RL1Q225SBEA"
+    },
+    {
+      "cutoff": "2026-06-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "CPIAUCSL"
+    },
+    {
+      "cutoff": "2026-06-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "UNRATE"
+    },
+    {
+      "cutoff": "2026-06-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "FEDFUNDS"
+    },
+    {
+      "cutoff": "2026-06-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "GS10"
+    },
+    {
+      "cutoff": "2026-09-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "A191RL1Q225SBEA"
+    },
+    {
+      "cutoff": "2026-09-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "CPIAUCSL"
+    },
+    {
+      "cutoff": "2026-09-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "UNRATE"
+    },
+    {
+      "cutoff": "2026-09-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "FEDFUNDS"
+    },
+    {
+      "cutoff": "2026-09-30",
+      "issue": null,
+      "previous_issue": "RateLimitError: FRED rate limit reached (HTTP 429).",
+      "series_id": "GS10"
+    }
+  ]
+}

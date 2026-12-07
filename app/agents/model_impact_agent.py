@@ -7,6 +7,9 @@ from time import monotonic
 from app.agents.runtime import ToolReply, _declaration, bounded_loop
 from app.audit.evidence import EvidenceStore
 from app.audit.model_impact_tools import ModelImpactTools
+from app.audit.remediation import get_remediation_recommendations
+from app.audit.remediation_experiment import inspect_saved_remediation_experiment
+from app.audit.remediation_schema import RemediationRequest
 from app.audit.risk_registry import IMPACT_RISKS, RISKS
 from app.audit.schemas import EvidenceRecord, ToolTrace, json_data
 from app.audit.tools import DEMO_ROOT
@@ -32,6 +35,7 @@ TOPICS = {
     "predictions": ("inspect_prediction_differences",),
     "reliability": ("inspect_training_provenance",),
     "coefficients": ("inspect_coefficient_stability",),
+    "remediation": ("inspect_remediation_experiment",),
 }
 LIMITATIONS = ("Saved predefined OLS experiment only. No model was fitted by this agent.",
                "Paired performance differences do not identify independent causal effects.",
@@ -63,6 +67,8 @@ class ImpactRequest:
     evaluation_configuration: EvaluationConfiguration | None = None
     prediction_outputs: tuple = ()
     maximum_prediction_rows: int = DEFAULT_MAX_ROWS
+    remediation: RemediationRequest | None = None
+    risk_context: dict | None = None
 
     def __post_init__(self):
         if self.topic not in TOPICS or self.evaluation_mode not in EVALUATION_MODES or self.scope not in (
@@ -71,6 +77,8 @@ class ImpactRequest:
             raise ValueError("Model impact requires a supported topic and the predefined experiment scope.")
         if self.scope == "custom_evaluation" and (self.topic != "overall" or not isinstance(self.model_specification, ModelSpecification)):
             raise ValueError("Custom evaluation requires a validated model scope.")
+        if self.topic == "remediation" and (not self.remediation or not self.remediation.inspect_predefined_remediation):
+            raise ValueError("The saved remediation topic requires an authorized experiment request.")
         if len(set(self.cutoffs)) != len(self.cutoffs) or len(self.cutoffs) > 3 or any(type(day) is not date for day in self.cutoffs):
             raise ValueError("Supply up to three distinct historical evaluation dates.")
 
@@ -141,21 +149,30 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
         "inspect_training_provenance": "Verify historical training labels and fold sizes.",
         "inspect_coefficient_stability": "Inspect model rank, coefficients, and condition numbers.",
         "inspect_feature_revision_impact": "Inspect same-date B/C feature revision exposure across the saved sample.",
+        "inspect_remediation_experiment": "Verify saved PIT remediation comparisons, selected configurations, validation lineage, and out-of-time results.",
+        "inspect_remediation_options": "Assemble grounded corrections, task-specific remediation candidates and chronological validation requirements.",
     }
     optional = {"overall": "inspect_prediction_differences", "publication_lag": "inspect_experiment_specification",
                 "revision": "inspect_prediction_differences", "predictions": "compare_model_performance",
                 "reliability": "inspect_experiment_specification", "coefficients": "inspect_experiment_specification"}
     custom = request.evaluation_mode != "predefined_experiment"
+    recommend = bool(request.remediation and request.remediation.include_remediation_recommendations)
+    investigate = bool(request.remediation and request.remediation.inspect_predefined_remediation)
     if custom:
         count = len(request.prediction_outputs)
-        required = ("compare_metric_results" if count > 1 else "compute_model_metrics" if count else "inspect_evaluation_readiness",)
+        planning = "inspect_remediation_options" if recommend else "inspect_evaluation_readiness"
+        required = ("compare_metric_results" if count > 1 else "compute_model_metrics" if count else planning,)
+        if count and recommend:
+            required += ("inspect_remediation_options",)
         available = tuple(dict.fromkeys((*required, "inspect_evaluation_readiness")))
         descriptions.update(GENERAL_TOOLS)
     else:
         required = TOPICS[request.topic]
         if request.topic == "overall" and request.include_feature_revision:
             required = (*required, "inspect_feature_revision_impact")
-        available = (*required, optional[request.topic])
+        if investigate and "inspect_remediation_experiment" not in required:
+            required += ("inspect_remediation_experiment",)
+        available = (*required, optional[request.topic]) if request.topic in optional else required
     declarations = tuple(_declaration(tool, descriptions[tool], {}) for tool in available) + (
         _declaration("submit_impact", "Cite the evidence for the requested model-impact investigation.",
                      {"evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 6}}),)
@@ -163,10 +180,27 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
     def execute(name, args):
         if args:
             raise ValueError("Use the model-impact scope and cutoffs already provided in the request.")
+        if name == "inspect_remediation_experiment":
+            data = inspect_saved_remediation_experiment(directory=demo_root.parent / "remediation",
+                                                        topics=request.remediation.requested_remediation_topics)
+            record = store.add(feature_index=-1, series_id="GS10", observation_dates=(), forecast_cutoff=None,
+                               observed_values=(), units="percentage points", realtime_intervals=(),
+                               source="data/remediation/remediation_manifest.json", retrieved_at=datetime.now(timezone.utc),
+                               query_mode="saved_experiment", limitations=tuple(data["limitations"]), details={"remediation": data})
+            records[record.evidence_id] = name, record
+            summary = {"status": data["status"], "historical_sample": data["historical"]["sample_size"],
+                       "out_of_time_sample": data["out_of_time"]["sample_size"]}
+            for period in ("historical", "out_of_time"):
+                summary[f"{period}_rmse"] = {name: data[period]["metrics"][name]["rmse"] for name in
+                                             ("C_point_in_time_ols", "D_selected") if name in data[period].get("metrics", {})}
+            return ToolReply({"evidence_id": record.evidence_id, "tool": name, "summary": summary}, {}, (record.evidence_id,))
         if custom:
             if name in {operation for operation, _ in records.values()}:
                 raise ValueError("Reuse the evidence already returned for this operation.")
             data = _custom_evaluation(request, name)
+            if name == "inspect_remediation_options":
+                data["remediation"] = get_remediation_recommendations(request.risk_context, request.model_specification,
+                                                                      request.evaluation_configuration)
             record = store.add(feature_index=-1, series_id=None, observation_dates=(), forecast_cutoff=None,
                                observed_values=(), units=None, realtime_intervals=(), source="structured_evaluation_input",
                                retrieved_at=datetime.now(timezone.utc), query_mode="model_evaluation",
@@ -177,6 +211,9 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
                                     "status": row["status"], "value": row.get("value")}
                                    for row in data.get("metrics", data.get("metric_requirements", ()))],
                        "comparison_count": len(data.get("comparisons", ()))}
+            if name == "inspect_remediation_options":
+                summary["remediation_actions"] = sorted({(item["recommendation_category"], item["validation_status"])
+                                                        for item in data["remediation"]["recommendations"]})
             return ToolReply({"evidence_id": record.evidence_id, "tool": name, "summary": summary}, {}, (record.evidence_id,))
         try:
             if name == "compare_model_performance":
@@ -245,6 +282,9 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
         instructions = INSTRUCTIONS
         context = {"request": {"topic": request.topic, "scope": request.scope, "cutoffs": request.cutoffs,
                                "include_feature_revision": request.include_feature_revision}, "required_tools": required}
+        if investigate:
+            instructions += (" For saved remediation use inspect_remediation_experiment. Keep intervention comparisons separate "
+                             "from R01/R02 attribution and describe only actual evaluated outcomes.")
     loop = bounded_loop(backend, instructions, json_data(context),
                         declarations, execute, submit, terminal="submit_impact", max_rounds=max_rounds,
                         max_tools=max_tools, corrections=correction_budget, deadline=deadline, on_event=on_event)

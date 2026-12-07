@@ -5,6 +5,7 @@ from datetime import date
 
 from app.agents.context import RunContext
 from app.audit.schemas import HistoricalAgentResult, RiskStatus as Risk, json_data
+from app.audit.remediation import get_remediation_recommendations, verified_experiment_action
 from app.audit.risk_registry import RISKS, RISK_BY_ROLE, risk_record
 from app.audit.tools import period_end
 from app.data.dataset_builder import FEATURES
@@ -43,6 +44,7 @@ class AuditReport:
     risk_registry: dict = field(default_factory=dict)
     evidence_registry: dict = field(default_factory=dict)
     model_evaluation: dict | None = None
+    remediation: dict | None = None
 
 
 def _dimension_risk(findings):
@@ -189,7 +191,7 @@ def _metadata(row):
             "source": row.retrieval.source_endpoint}
 
 
-def build_report(ctx: RunContext, *, evidence_ids=(), clarification=(), lead_usage=None):
+def build_report(ctx: RunContext, *, evidence_ids=(), clarification=(), lead_usage=None, include_remediation=True):
     if any(key not in ctx.evidence for key in evidence_ids):
         raise ValueError("The report cites unknown or fabricated evidence.")
     plan = ctx.plan
@@ -260,7 +262,36 @@ def build_report(ctx: RunContext, *, evidence_ids=(), clarification=(), lead_usa
             readiness = "unsupported_evaluation" if validation.status != "verified" else "evaluation_not_completed"
             model_evaluation = {**evaluation, "status": readiness, "readiness": readiness, "issues": validation.issues,
                                 "metrics": [], "applicable_risk_ids": [], "evidence_ids": []}
+    remediation = None
+    options = validation.request.remediation if validation else None
+    if options and include_remediation:
+        recommendations, saved, sources = [], None, []
+        received_options = False
+        for finding in impact:
+            data = finding.results.get("remediation")
+            if data:
+                sources.extend(finding.evidence_ids)
+                if data["scope"] == "saved_experiment":
+                    saved = data
+                    action = verified_experiment_action(data, finding.evidence_ids[0])
+                    if action:
+                        recommendations.append(action)
+                else:
+                    recommendations.extend(data["recommendations"])
+                    received_options = True
+        if options.include_remediation_recommendations and not received_options:
+            recommendation_scope = {"features": features, "resolved_indicators": indicators, "historical_results": historical,
+                                    "evidence_registry": ctx.evidence, "configuration": configuration}
+            recommendations.extend(get_remediation_recommendations(recommendation_scope,
+                evaluation.get("model_specification"), evaluation.get("evaluation_configuration"))["recommendations"])
+        sources.extend(key for row in recommendations for key in row["supporting_evidence_ids"])
+        remediation = {"scope": "saved_experiment" if options.inspect_predefined_remediation else "recommendation_only",
+                       "status": saved["status"] if saved else "unavailable" if options.inspect_predefined_remediation else "recommendation_only",
+                       "model_specification": evaluation.get("model_specification"),
+                       "supporting_risk_ids": sorted({risk for row in recommendations for risk in row["applicable_risk_ids"]}),
+                       "recommendations": recommendations, "experiment": saved, "evidence_ids": tuple(dict.fromkeys(sources)),
+                       "limitations": ("Customer models are not trained. Performance gains are not guaranteed.",)}
     return AuditReport(ctx.status, configuration["dimensions"], plan.cutoff if plan else validation.request.forecast_cutoff if validation else None, tuple(indicators),
                        features, impact, selected_ids, tuple(dict.fromkeys(limits)), questions,
                        tuple(_metadata(row) for row in ctx.candidates.values())[:8] if clarification else (), ctx.summary(lead_usage),
-                       ctx.run_id, configuration, schedule, historical, unexamined, dict(RISKS), dict(ctx.evidence), model_evaluation)
+                       ctx.run_id, configuration, schedule, historical, unexamined, dict(RISKS), dict(ctx.evidence), model_evaluation, remediation)

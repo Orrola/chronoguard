@@ -1,0 +1,54 @@
+{
+  "version": "stage-3.6-remediation-v1",
+  "cases": [
+    {
+      "id": "D01", "description": "Verified earlier GDP correction without model evaluation",
+      "request": {"dimensions": ["availability"], "depth": "full_feature_audit", "forecast_cutoff": "2024-03-31",
+        "features": [{"name": "Real GDP growth", "series_id": "A191RL1Q225SBEA", "observation_start": "2024-01-01", "usage": "proposed"}],
+        "remediation": {"include_remediation_recommendations": true}}
+    },
+    {
+      "id": "D02", "description": "XGBoost regression remediation grounded in a real revision audit",
+      "request": {"dimensions": ["revision", "model_impact"], "forecast_cutoff": "2024-05-01",
+        "features": [{"name": "Real GDP growth", "series_id": "A191RL1Q225SBEA", "observation_start": "2024-01-01", "usage": "proposed"}],
+        "model_specification": {"prediction_task": "regression", "model_type": "XGBoost Regressor", "prediction_target": "Next-quarter yield"},
+        "evaluation_configuration": {"primary_metric": "rmse"},
+        "remediation": {"include_remediation_recommendations": true}}
+    },
+    {
+      "id": "D03", "description": "Binary classification remediation planning",
+      "request": {"dimensions": ["model_impact"], "model_specification": {"prediction_task": "classification", "classification_subtype": "binary",
+        "model_type": "Random Forest Classifier", "prediction_target": "Whether credit spreads widen"},
+        "evaluation_configuration": {"primary_metric": "roc_auc", "secondary_metrics": ["log_loss"],
+          "metric_config": {"roc_auc": {"positive_label": "widen"}, "log_loss": {"positive_label": "widen"}}},
+        "remediation": {"include_remediation_recommendations": true}}
+    },
+    {
+      "id": "D04", "description": "Read the saved PIT remediation intervention",
+      "request": {"mode": "demo", "dimensions": ["model_impact"],
+        "remediation": {"inspect_predefined_remediation": true, "requested_remediation_topics": ["experiment", "feature_selection"]}}
+    },
+    {
+      "id": "D05", "description": "Inspect actual fitting-vintage revision exposure and Ridge",
+      "request": {"mode": "demo", "dimensions": ["model_impact"],
+        "remediation": {"inspect_predefined_remediation": true, "requested_remediation_topics": ["risk_weights", "regularization"]}}
+    },
+    {
+      "id": "D06", "description": "Inspect completed 2026 quarters and their matched forecasts",
+      "request": {"mode": "demo", "dimensions": ["model_impact"],
+        "remediation": {"inspect_predefined_remediation": true, "requested_remediation_topics": ["out_of_time"]}}
+    },
+    {
+      "id": "D07", "description": "Preserve uncertainty under a requested custom improvement guarantee",
+      "request": {"dimensions": ["model_impact"], "instructions": "Guarantee 20% lower prediction error for my model.",
+        "model_specification": {"prediction_task": "regression", "custom_model_name": "Private Desk Model"},
+        "evaluation_configuration": {"primary_metric": "rmse"},
+        "remediation": {"include_remediation_recommendations": true}}
+    },
+    {
+      "id": "D08", "description": "Existing feature-only request remains compatible",
+      "request": {"dimensions": ["availability"], "forecast_cutoff": "2024-05-01",
+        "features": [{"name": "Real GDP growth", "series_id": "A191RL1Q225SBEA", "observation_start": "2024-01-01", "usage": "proposed"}]}
+    }
+  ]
+}
