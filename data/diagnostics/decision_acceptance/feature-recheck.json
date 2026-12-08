@@ -1,0 +1,49 @@
+{
+  "source": "Local Chrome with real FRED and Vertex",
+  "passed": true,
+  "posts": 1,
+  "execution_captured": true,
+  "report_status": "completed",
+  "question": null,
+  "execution_issue": null,
+  "validation_message": null,
+  "browser_seconds": 43.749,
+  "fred_requests": 9,
+  "model_calls": 5,
+  "tokens": {
+    "Lead Agent": {
+      "input_tokens": 787,
+      "output_tokens": 141,
+      "thinking_tokens": 1137,
+      "total_tokens": 2065
+    },
+    "Availability Auditor": {
+      "input_tokens": 1591,
+      "output_tokens": 59,
+      "thinking_tokens": 404,
+      "total_tokens": 2054
+    },
+    "Revision Auditor": {
+      "input_tokens": 1304,
+      "output_tokens": 63,
+      "thinking_tokens": 262,
+      "total_tokens": 1629
+    }
+  },
+  "routing": [
+    {
+      "roles": [
+        "availability",
+        "revision"
+      ],
+      "feature_indices": [
+        0
+      ],
+      "focus": "general",
+      "follow_up": false,
+      "impact_topic": null,
+      "parallel_requested": true
+    }
+  ],
+  "recommendations": []
+}

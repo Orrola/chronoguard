@@ -1,0 +1,22 @@
+{
+  "source": "Local Chrome with real FRED and Vertex",
+  "passed": false,
+  "posts": 1,
+  "execution_captured": false,
+  "report_status": "execution_failed",
+  "question": null,
+  "execution_issue": "provider_timeout",
+  "browser_seconds": 31.734,
+  "fred_requests": 2,
+  "model_calls": 4,
+  "tokens": {
+    "Lead Agent": {
+      "input_tokens": 2833,
+      "output_tokens": 46,
+      "thinking_tokens": 1144,
+      "total_tokens": 4023
+    }
+  },
+  "routing": [],
+  "recommendations": []
+}

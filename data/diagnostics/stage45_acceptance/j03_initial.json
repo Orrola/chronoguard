@@ -1,0 +1,163 @@
+{
+  "id": "J03",
+  "phase": "initial",
+  "source": "Chrome on the local production build and same-origin API",
+  "protocol_sha256": "c1743c24e94210f854d4cfdde9358e832869d3d4fd24371364aaa82249a3c97b",
+  "recorded_at": "2026-12-07T22:12:31.847Z",
+  "passed": true,
+  "elapsed_seconds": 1.193,
+  "console_errors": 0,
+  "audit_posts": 0,
+  "historical": {
+    "sample_size": 19,
+    "metrics": {
+      "C_point_in_time_ols": {
+        "mse": 1.3640275998751108,
+        "rmse": 1.167915921577881,
+        "mae": 1.0472227868830775,
+        "r_squared": -0.21713141389117285,
+        "mean_signed_error": -0.4048268148540331
+      },
+      "D1_ablation_selected": {
+        "mse": 1.133902869587771,
+        "rmse": 1.0648487543251253,
+        "mae": 0.9389791221616329,
+        "r_squared": -0.011789499716122753,
+        "mean_signed_error": -0.46929003546341863
+      },
+      "D2_standard_ridge": {
+        "mse": 1.1216972460706984,
+        "rmse": 1.0591020942622569,
+        "mae": 0.9814092709757182,
+        "r_squared": -0.0008983360694938547,
+        "mean_signed_error": -0.5756087936744381
+      },
+      "D3_risk_aware_ridge": {
+        "mse": 1.1094339787841043,
+        "rmse": 1.0532967192506129,
+        "mae": 0.9621000411989783,
+        "r_squared": 0.010044263517804963,
+        "mean_signed_error": -0.6231657157211599
+      },
+      "ablation_all": {
+        "mse": 1.3640275998751108,
+        "rmse": 1.167915921577881,
+        "mae": 1.0472227868830775,
+        "r_squared": -0.21713141389117285,
+        "mean_signed_error": -0.4048268148540331
+      },
+      "ablation_exclude_gdp_growth": {
+        "mse": 1.1241939908435206,
+        "rmse": 1.060280147340089,
+        "mae": 0.9573552846073813,
+        "r_squared": -0.0031261989776554255,
+        "mean_signed_error": -0.4895127849364254
+      },
+      "ablation_exclude_inflation_yoy": {
+        "mse": 1.327159974395335,
+        "rmse": 1.1520242941862533,
+        "mae": 0.9646065948886173,
+        "r_squared": -0.18423417256620378,
+        "mean_signed_error": -0.636118262496959
+      },
+      "ablation_exclude_unemployment_rate": {
+        "mse": 0.9571205512838814,
+        "rmse": 0.9783253810894826,
+        "mae": 0.8846724399386207,
+        "r_squared": 0.14595460535028004,
+        "mean_signed_error": -0.40551488290555016
+      },
+      "ablation_exclude_federal_funds_rate": {
+        "mse": 2.073532896291045,
+        "rmse": 1.4399766999125525,
+        "mae": 1.3553132254885412,
+        "r_squared": -0.8502279763574077,
+        "mean_signed_error": -0.9118997839567112
+      },
+      "D_selected": {
+        "mse": 1.1147908172201537,
+        "rmse": 1.055836548533983,
+        "mae": 0.9183421524328426,
+        "r_squared": 0.005264318932920786,
+        "mean_signed_error": -0.505377484699505
+      }
+    }
+  },
+  "out_of_time": {
+    "sample_size": 3,
+    "metrics": {
+      "C_point_in_time_ols": {
+        "mse": 0.8869250496667939,
+        "rmse": 0.9417669826803199,
+        "mae": 0.8894834931142553,
+        "r_squared": -15.766460283562864,
+        "mean_signed_error": -0.8894834931142553
+      },
+      "D1_ablation_selected": {
+        "mse": 0.894247432707866,
+        "rmse": 0.9456465686015394,
+        "mae": 0.8878326498847743,
+        "r_squared": -15.904882853187313,
+        "mean_signed_error": -0.8878326498847743
+      },
+      "D2_standard_ridge": {
+        "mse": 0.8907960229174766,
+        "rmse": 0.9438199102145899,
+        "mae": 0.891792972798676,
+        "r_squared": -15.839637289095279,
+        "mean_signed_error": -0.891792972798676
+      },
+      "D3_risk_aware_ridge": {
+        "mse": 0.8906645607844393,
+        "rmse": 0.943750263991719,
+        "mae": 0.8916827249643786,
+        "r_squared": -15.837152124612452,
+        "mean_signed_error": -0.8916827249643786
+      },
+      "ablation_all": {
+        "mse": 0.8869250496667939,
+        "rmse": 0.9417669826803199,
+        "mae": 0.8894834931142553,
+        "r_squared": -15.766460283562864,
+        "mean_signed_error": -0.8894834931142553
+      },
+      "ablation_exclude_gdp_growth": {
+        "mse": 0.8877949867949195,
+        "rmse": 0.942228733798179,
+        "mae": 0.8921539873324144,
+        "r_squared": -15.782905603619383,
+        "mean_signed_error": -0.8921539873324144
+      },
+      "ablation_exclude_inflation_yoy": {
+        "mse": 0.894247432707866,
+        "rmse": 0.9456465686015394,
+        "mae": 0.8878326498847743,
+        "r_squared": -15.904882853187313,
+        "mean_signed_error": -0.8878326498847743
+      },
+      "ablation_exclude_unemployment_rate": {
+        "mse": 0.8671381230634251,
+        "rmse": 0.9312025145280832,
+        "mae": 0.876273609385357,
+        "r_squared": -15.392407572847578,
+        "mean_signed_error": -0.876273609385357
+      },
+      "ablation_exclude_federal_funds_rate": {
+        "mse": 2.8457127607373205,
+        "rmse": 1.686924053043681,
+        "mae": 1.6770712737417022,
+        "r_squared": -52.79544754007713,
+        "mean_signed_error": -1.6770712737417022
+      },
+      "D_selected": {
+        "mse": 0.894247432707866,
+        "rmse": 0.9456465686015394,
+        "mae": 0.8878326498847743,
+        "r_squared": -15.904882853187313,
+        "mean_signed_error": -0.8878326498847743
+      }
+    },
+    "unscored_period": "2026 Q4"
+  },
+  "frozen_protocol_verified_in_browser": true
+}

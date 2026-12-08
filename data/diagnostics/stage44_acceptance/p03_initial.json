@@ -1,0 +1,42 @@
+{
+  "id": "P03",
+  "phase": "initial",
+  "source": "Chrome against the local service and frozen artifacts",
+  "acceptance_protocol_sha256": "274f4bd9cfa946d4fa3cbab3052a1644f837c41e85804e0e5dbe01fc9d6940c9",
+  "recorded_at": "2026-12-07T20:41:16.497Z",
+  "passed": true,
+  "elapsed_seconds": 8.916,
+  "sample_size": 3,
+  "metrics": {
+    "mse": 0.6666666666666666,
+    "rmse": 0.816496580927726
+  },
+  "fixture": "Deterministic regression inputs",
+  "status": "completed",
+  "evidence_count": 2,
+  "execution": {
+    "duration_seconds": 8.795009,
+    "model_calls_recorded": 5,
+    "fred_http_requests": 0,
+    "token_usage_by_agent": {
+      "Lead Agent": {
+        "input_tokens": 2274,
+        "output_tokens": 75,
+        "thinking_tokens": 691,
+        "total_tokens": 3040
+      },
+      "Model Impact Analyst": {
+        "input_tokens": 1087,
+        "output_tokens": 73,
+        "thinking_tokens": 248,
+        "total_tokens": 1408
+      }
+    }
+  },
+  "roles": [
+    {
+      "role": "model_impact",
+      "status": "completed"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "P01",
+  "phase": "recheck",
+  "source": "Chrome against the local service and frozen artifacts",
+  "reason": "Verify historical report table containment after visual correction.",
+  "acceptance_protocol_sha256": "274f4bd9cfa946d4fa3cbab3052a1644f837c41e85804e0e5dbe01fc9d6940c9",
+  "recorded_at": "2026-12-07T20:59:34.376Z",
+  "passed": true,
+  "elapsed_seconds": 14.694,
+  "assessed_cutoffs": 3,
+  "exports": [
+    "report_json",
+    "feature_csv"
+  ],
+  "status": "completed",
+  "evidence_count": 12,
+  "execution": {
+    "duration_seconds": 14.397182,
+    "model_calls_recorded": 6,
+    "fred_http_requests": 11,
+    "token_usage_by_agent": {
+      "Lead Agent": {
+        "input_tokens": 2607,
+        "output_tokens": 74,
+        "thinking_tokens": 396,
+        "total_tokens": 3077
+      },
+      "Availability Auditor": {
+        "input_tokens": 528,
+        "output_tokens": 43,
+        "thinking_tokens": 150,
+        "total_tokens": 721
+      },
+      "Revision Auditor": {
+        "input_tokens": 702,
+        "output_tokens": 41,
+        "thinking_tokens": 168,
+        "total_tokens": 911
+      }
+    }
+  },
+  "roles": [
+    {
+      "role": "availability",
+      "status": "completed"
+    },
+    {
+      "role": "revision",
+      "status": "completed"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "source": "Chrome, real Vertex and FRED through the local API",
+  "posts": 1,
+  "turns": [
+    {
+      "status": "completed",
+      "browser_seconds": 17.042,
+      "execution_seconds": 16.898370084003545,
+      "model_calls": 5,
+      "fred_requests": 6,
+      "token_usage": {
+        "Lead Agent": {
+          "input_tokens": 777,
+          "output_tokens": 135,
+          "thinking_tokens": 1323,
+          "total_tokens": 2235
+        },
+        "Availability Auditor": {
+          "input_tokens": 3844,
+          "output_tokens": 101,
+          "thinking_tokens": 1114,
+          "total_tokens": 5059
+        }
+      },
+      "evidence_count": 4,
+      "question": null,
+      "dimensions": [
+        "availability"
+      ],
+      "validation_message": null
+    }
+  ]
+}

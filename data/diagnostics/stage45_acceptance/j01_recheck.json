@@ -1,0 +1,58 @@
+{
+  "id": "J01",
+  "phase": "recheck",
+  "source": "Chrome on the local production build and same-origin API",
+  "protocol_sha256": "c1743c24e94210f854d4cfdde9358e832869d3d4fd24371364aaa82249a3c97b",
+  "recorded_at": "2026-12-07T23:10:35.535Z",
+  "reason": "The browser instrumentation matched the full SSE URL and omitted its after query parameter; verify by pathname.",
+  "passed": true,
+  "elapsed_seconds": 39.706,
+  "status": "completed",
+  "evidence_count": 8,
+  "provider_usage": {
+    "duration_seconds": 39.460314,
+    "model_calls_recorded": 6,
+    "fred_http_requests": 10,
+    "token_usage_by_agent": {
+      "Lead Agent": {
+        "input_tokens": 2769,
+        "output_tokens": 75,
+        "thinking_tokens": 797,
+        "total_tokens": 3641
+      },
+      "Availability Auditor": {
+        "input_tokens": 1511,
+        "output_tokens": 59,
+        "thinking_tokens": 374,
+        "total_tokens": 1944
+      },
+      "Revision Auditor": {
+        "input_tokens": 1264,
+        "output_tokens": 64,
+        "thinking_tokens": 175,
+        "total_tokens": 1503
+      }
+    }
+  },
+  "roles": [
+    {
+      "role": "availability",
+      "status": "completed"
+    },
+    {
+      "role": "revision",
+      "status": "completed"
+    }
+  ],
+  "console_errors": 0,
+  "availability": "not_fully_available",
+  "eligibility": "not_eligible_for_examined_dates",
+  "usage_risk": "POTENTIAL_RISK",
+  "first_recorded_release": "2024-04-25",
+  "eligible_observation": "2023-10-01",
+  "eligible_value": "3.4",
+  "verified_exports": [
+    "report_json",
+    "feature_evidence_csv"
+  ]
+}

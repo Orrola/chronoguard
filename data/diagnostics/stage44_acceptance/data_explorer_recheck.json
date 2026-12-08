@@ -1,0 +1,25 @@
+{
+  "case": "Supplemental live indicator and vintage workflow",
+  "recorded_at": "2026-12-07T21:06:15.957440+00:00",
+  "initial": {
+    "passed": false,
+    "observed_error": "The data service is busy. Try again later."
+  },
+  "recheck": {
+    "passed": true,
+    "reason": "Load comparison vintages serially and retain partial successful data under the existing upstream capacity limit.",
+    "browser_test_seconds": 4.7,
+    "verified_non_curated_series": "PAYEMS",
+    "verified_indicator_added_in_audit": true,
+    "verified_data_explorer_round_trip": true,
+    "observation_series": "A191RL1Q225SBEA",
+    "observation_date": "2024-01-01",
+    "as_of_values": {
+      "2024-05-01": "1.6",
+      "2024-06-01": "1.3"
+    },
+    "native_units": "Percent Change from Preceding Period",
+    "observation_chart_visible": true,
+    "model_calls": 0
+  }
+}

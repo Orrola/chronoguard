@@ -1,0 +1,50 @@
+{
+  "id": "J02",
+  "phase": "initial",
+  "source": "Chrome on the local production build and same-origin API",
+  "protocol_sha256": "c1743c24e94210f854d4cfdde9358e832869d3d4fd24371364aaa82249a3c97b",
+  "recorded_at": "2026-12-07T22:12:29.943Z",
+  "passed": false,
+  "browser_status": "failed",
+  "route": "/audit",
+  "elapsed_seconds": 29.981,
+  "provider_usage": {
+    "fred_http_requests": 29.0,
+    "model_calls_recorded": 14.0,
+    "charged_tool_calls": 15.0,
+    "duration_seconds": 29.111336,
+    "token_usage_by_agent": {
+      "Lead Agent": {
+        "input": 6722,
+        "output": 135,
+        "thinking": 1915,
+        "total": 8772
+      },
+      "Availability Auditor": {
+        "input": 13402,
+        "output": 121,
+        "thinking": 543,
+        "total": 14066
+      },
+      "Revision Auditor": {
+        "input": 2212,
+        "output": 166,
+        "thinking": 432,
+        "total": 2810
+      },
+      "Model Impact Analyst": {
+        "input": 541,
+        "output": 42,
+        "thinking": 157,
+        "total": 740
+      }
+    }
+  },
+  "failure": "The test compared the full SSE URL and missed its query string. The terminal event and report were visible.",
+  "backend_report_status": "partially_completed",
+  "availability_specialist_status": "budget_exhausted",
+  "observed_parallel_dispatch": true,
+  "evaluation_status": "evaluation_planned",
+  "verified_data_correction_displayed": false,
+  "candidate_model_improvement_displayed": true
+}

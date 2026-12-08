@@ -1,0 +1,73 @@
+{
+  "source": "Local Chrome with real FRED and Vertex",
+  "scenario": "Concise explicit integrated scope",
+  "passed": true,
+  "posts": 1,
+  "execution_captured": true,
+  "report_status": "completed",
+  "question": null,
+  "execution_issue": null,
+  "validation_message": null,
+  "browser_seconds": 24.205,
+  "fred_requests": 11,
+  "model_calls": 9,
+  "tokens": {
+    "Lead Agent": {
+      "input_tokens": 5519,
+      "output_tokens": 267,
+      "thinking_tokens": 2775,
+      "total_tokens": 8561
+    },
+    "Availability Auditor": {
+      "input_tokens": 1564,
+      "output_tokens": 58,
+      "thinking_tokens": 344,
+      "total_tokens": 1966
+    },
+    "Revision Auditor": {
+      "input_tokens": 1331,
+      "output_tokens": 64,
+      "thinking_tokens": 264,
+      "total_tokens": 1659
+    },
+    "Model Impact Analyst": {
+      "input_tokens": 578,
+      "output_tokens": 44,
+      "thinking_tokens": 160,
+      "total_tokens": 782
+    }
+  },
+  "routing": [
+    {
+      "roles": [
+        "availability",
+        "revision"
+      ],
+      "feature_indices": [
+        0
+      ],
+      "focus": "general",
+      "follow_up": false,
+      "impact_topic": null,
+      "parallel_requested": true
+    },
+    {
+      "roles": [
+        "model_impact"
+      ],
+      "feature_indices": [],
+      "focus": "general",
+      "follow_up": false,
+      "impact_topic": "overall",
+      "parallel_requested": false
+    }
+  ],
+  "recommendations": [
+    "verified_data_correction",
+    "candidate_model_improvement",
+    "candidate_model_improvement",
+    "candidate_model_improvement",
+    "candidate_model_improvement",
+    "candidate_model_improvement"
+  ]
+}

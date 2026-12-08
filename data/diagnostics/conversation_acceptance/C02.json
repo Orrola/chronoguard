@@ -1,0 +1,41 @@
+{
+  "passed": false,
+  "source": "Chrome, real Vertex and FRED through the local API",
+  "posts": 2,
+  "turns": [
+    {
+      "status": "clarification_required",
+      "browser_seconds": 7.497,
+      "execution_seconds": 7.331068209023215,
+      "model_calls": 2,
+      "fred_requests": 1,
+      "token_usage": {
+        "Lead Agent": {
+          "input_tokens": 1707,
+          "output_tokens": 152,
+          "thinking_tokens": 1005,
+          "total_tokens": 2864
+        }
+      },
+      "evidence_count": 0,
+      "question": "forecast_cutoff"
+    },
+    {
+      "status": "clarification_required",
+      "browser_seconds": 5.681,
+      "execution_seconds": 5.5162956670392305,
+      "model_calls": 1,
+      "fred_requests": 0,
+      "token_usage": {
+        "Lead Agent": {
+          "input_tokens": 850,
+          "output_tokens": 132,
+          "thinking_tokens": 1071,
+          "total_tokens": 2053
+        }
+      },
+      "evidence_count": 0,
+      "question": "confirmation"
+    }
+  ]
+}

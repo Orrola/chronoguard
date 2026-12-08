@@ -1,0 +1,76 @@
+{
+  "id": "J02",
+  "phase": "recheck",
+  "source": "Chrome on the local production build and same-origin API",
+  "protocol_sha256": "c1743c24e94210f854d4cfdde9358e832869d3d4fd24371364aaa82249a3c97b",
+  "recorded_at": "2026-12-07T23:12:26.278Z",
+  "reason": "The browser instrumentation matched the full SSE URL and omitted its after query parameter; verify by pathname.",
+  "passed": true,
+  "elapsed_seconds": 109.852,
+  "status": "completed",
+  "evidence_count": 25,
+  "provider_usage": {
+    "duration_seconds": 109.704506,
+    "model_calls_recorded": 13,
+    "fred_http_requests": 27,
+    "token_usage_by_agent": {
+      "Lead Agent": {
+        "input_tokens": 9077,
+        "output_tokens": 206,
+        "thinking_tokens": 1292,
+        "total_tokens": 10575
+      },
+      "Availability Auditor": {
+        "input_tokens": 2859,
+        "output_tokens": 161,
+        "thinking_tokens": 715,
+        "total_tokens": 3735
+      },
+      "Revision Auditor": {
+        "input_tokens": 2103,
+        "output_tokens": 163,
+        "thinking_tokens": 316,
+        "total_tokens": 2582
+      },
+      "Model Impact Analyst": {
+        "input_tokens": 667,
+        "output_tokens": 42,
+        "thinking_tokens": 240,
+        "total_tokens": 949
+      }
+    }
+  },
+  "roles": [
+    {
+      "role": "availability",
+      "status": "completed"
+    },
+    {
+      "role": "revision",
+      "status": "completed"
+    },
+    {
+      "role": "model_impact",
+      "status": "completed"
+    }
+  ],
+  "console_errors": 0,
+  "observed_order": [
+    "parallel_availability_revision",
+    "lead_review",
+    "model_impact"
+  ],
+  "evaluation_status": "evaluation_planned",
+  "customer_performance_metrics": 0,
+  "remediation_statuses": [
+    "verified_data_correction",
+    "verified_data_correction",
+    "verified_data_correction",
+    "candidate_model_improvement",
+    "candidate_model_improvement",
+    "candidate_model_improvement",
+    "candidate_model_improvement",
+    "candidate_model_improvement",
+    "candidate_model_improvement"
+  ]
+}

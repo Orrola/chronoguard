@@ -1,0 +1,304 @@
+{
+  "source": "Live HTTP with FRED and Vertex ADC",
+  "protocol_sha256": "c31a01d0cdf2bb1cd58726590c9afb6c32cc54bc47a3dd78c34a13026de6b711",
+  "recorded_at": "2026-12-07T19:05:35.537139+00:00",
+  "cases": {
+    "I01": {
+      "passed": true,
+      "series": "PAYEMS",
+      "frequency": "Monthly",
+      "search_found_payems": true,
+      "fred_http_requests": 3,
+      "elapsed_seconds": 1.58
+    },
+    "I02": {
+      "status": "completed",
+      "backend_status": "completed",
+      "roles": [
+        "availability"
+      ],
+      "execution": {
+        "model_calls_recorded": 4,
+        "token_usage_by_agent": {
+          "Lead Agent": {
+            "input_tokens": 2752,
+            "output_tokens": 64,
+            "thinking_tokens": 887,
+            "total_tokens": 3703
+          },
+          "Availability Auditor": {
+            "input_tokens": 1552,
+            "output_tokens": 62,
+            "thinking_tokens": 352,
+            "total_tokens": 1966
+          }
+        },
+        "fred_http_requests": 7,
+        "duration_seconds": 12.286631
+      },
+      "events": [
+        "lead_review",
+        "report_available",
+        "run_finished",
+        "run_started",
+        "scope_validated",
+        "series_resolved",
+        "specialist_finished",
+        "specialist_started",
+        "specialists_dispatched",
+        "tool_completed",
+        "tool_started"
+      ],
+      "event_count": 15,
+      "stable_event_ids": true,
+      "terminal_event": "report_available",
+      "report_retrieved": true,
+      "evidence_count": 5,
+      "agent_statuses": {
+        "availability": "completed"
+      },
+      "limitations": [
+        "Findings apply to the observations and dimensions explicitly examined.",
+        "ALFRED first recorded availability is archival evidence.",
+        "The supported canonical demo identifiers describe U.S. macroeconomic series."
+      ],
+      "clarification": [],
+      "model_status": null,
+      "eligible_dates": [
+        "2024-01-01"
+      ],
+      "availability": [
+        "not_fully_available"
+      ],
+      "passed": true,
+      "elapsed_seconds": 12.445
+    },
+    "I03": {
+      "status": "completed",
+      "backend_status": "completed",
+      "roles": [
+        "availability",
+        "revision",
+        "model_impact"
+      ],
+      "execution": {
+        "model_calls_recorded": 11,
+        "token_usage_by_agent": {
+          "Lead Agent": {
+            "input_tokens": 5444,
+            "output_tokens": 108,
+            "thinking_tokens": 1806,
+            "total_tokens": 7358
+          },
+          "Availability Auditor": {
+            "input_tokens": 3862,
+            "output_tokens": 100,
+            "thinking_tokens": 887,
+            "total_tokens": 4849
+          },
+          "Revision Auditor": {
+            "input_tokens": 1343,
+            "output_tokens": 57,
+            "thinking_tokens": 211,
+            "total_tokens": 1611
+          },
+          "Model Impact Analyst": {
+            "input_tokens": 572,
+            "output_tokens": 42,
+            "thinking_tokens": 149,
+            "total_tokens": 763
+          }
+        },
+        "fred_http_requests": 8,
+        "duration_seconds": 22.83724
+      },
+      "events": [
+        "lead_review",
+        "report_available",
+        "run_finished",
+        "run_started",
+        "scope_validated",
+        "series_resolved",
+        "specialist_finished",
+        "specialist_started",
+        "specialists_dispatched",
+        "tool_completed",
+        "tool_started"
+      ],
+      "event_count": 35,
+      "stable_event_ids": true,
+      "terminal_event": "report_available",
+      "report_retrieved": true,
+      "evidence_count": 8,
+      "agent_statuses": {
+        "availability": "completed",
+        "revision": "completed",
+        "model_impact": "completed"
+      },
+      "limitations": [
+        "Findings apply to the observations and dimensions explicitly examined.",
+        "ALFRED first recorded availability is archival evidence.",
+        "The supported canonical demo identifiers describe U.S. macroeconomic series."
+      ],
+      "clarification": [],
+      "model_status": "evaluation_planned",
+      "remediation_reported": true,
+      "quantitative_metrics_count": 0,
+      "passed": true,
+      "elapsed_seconds": 22.876
+    },
+    "I04": {
+      "status": "completed",
+      "backend_status": "completed",
+      "roles": [
+        "model_impact"
+      ],
+      "execution": {
+        "model_calls_recorded": 5,
+        "token_usage_by_agent": {
+          "Lead Agent": {
+            "input_tokens": 2339,
+            "output_tokens": 57,
+            "thinking_tokens": 611,
+            "total_tokens": 3007
+          },
+          "Model Impact Analyst": {
+            "input_tokens": 433,
+            "output_tokens": 43,
+            "thinking_tokens": 97,
+            "total_tokens": 573
+          }
+        },
+        "fred_http_requests": 0,
+        "duration_seconds": 36.466205
+      },
+      "events": [
+        "lead_review",
+        "report_available",
+        "run_finished",
+        "run_started",
+        "scope_validated",
+        "specialist_finished",
+        "specialist_started",
+        "specialists_dispatched",
+        "tool_completed",
+        "tool_started"
+      ],
+      "event_count": 14,
+      "stable_event_ids": true,
+      "terminal_event": "report_available",
+      "report_retrieved": true,
+      "evidence_count": 1,
+      "agent_statuses": {
+        "model_impact": "completed"
+      },
+      "limitations": [
+        "Findings apply to the observations and dimensions explicitly examined.",
+        "ALFRED first recorded availability is archival evidence.",
+        "Vertex AI HTTP 504 DEADLINE_EXCEEDED. Request rejected by the provider. One bounded provider retry was requested."
+      ],
+      "clarification": [],
+      "model_status": "evaluation_planned",
+      "passed": true,
+      "elapsed_seconds": 36.543
+    },
+    "I05": {
+      "status": "completed",
+      "backend_status": "completed",
+      "roles": [
+        "availability"
+      ],
+      "execution": {
+        "model_calls_recorded": 6,
+        "token_usage_by_agent": {
+          "Lead Agent": {
+            "input_tokens": 2553,
+            "output_tokens": 62,
+            "thinking_tokens": 635,
+            "total_tokens": 3250
+          },
+          "Availability Auditor": {
+            "input_tokens": 4761,
+            "output_tokens": 97,
+            "thinking_tokens": 667,
+            "total_tokens": 5525
+          }
+        },
+        "fred_http_requests": 7,
+        "duration_seconds": 31.465322
+      },
+      "events": [
+        "lead_review",
+        "report_available",
+        "run_finished",
+        "run_started",
+        "scope_validated",
+        "series_resolved",
+        "specialist_finished",
+        "specialist_started",
+        "specialists_dispatched",
+        "tool_completed",
+        "tool_started"
+      ],
+      "event_count": 19,
+      "stable_event_ids": true,
+      "terminal_event": "report_available",
+      "report_retrieved": true,
+      "evidence_count": 5,
+      "agent_statuses": {
+        "availability": "completed"
+      },
+      "limitations": [
+        "Findings apply to the observations and dimensions explicitly examined.",
+        "ALFRED first recorded availability is archival evidence.",
+        "The supported canonical demo identifiers describe U.S. macroeconomic series."
+      ],
+      "clarification": [],
+      "model_status": null,
+      "passed": true,
+      "elapsed_seconds": 31.547
+    },
+    "I06": {
+      "passed": true,
+      "historical": {
+        "sample_size": 19,
+        "rmse_c_d": [
+          1.167915921577881,
+          1.055836548533983
+        ],
+        "change": -0.09596527538769761
+      },
+      "out_of_time": {
+        "sample_size": 3,
+        "rmse_c_d": [
+          0.9417669826803199,
+          0.9456465686015394
+        ],
+        "change": 0.004119475403754347,
+        "status": "partial_evaluation"
+      },
+      "protocol_sha256": "312cfcacb76a9aba3c2f7ba2ba2266a47797c4b046c7467fcb20692a509edca9",
+      "limitations": [
+        "Historical outcomes were inspected before this protocol and are retrospective development evidence.",
+        "The 2026 evaluation is supplementary; the matched sample is too small for inference about long-run superiority.",
+        "The intervention comparison is descriptive and does not identify causal feature effects.",
+        "A neutral penalty represents insufficient archive evidence when coverage thresholds are not met.",
+        "No model is fitted when an agent reads these artifacts."
+      ],
+      "elapsed_seconds": 0.049
+    },
+    "I08": {
+      "passed": true,
+      "http_status": 422,
+      "code": "invalid_audit",
+      "fields": [
+        {
+          "field": "evaluation_configuration",
+          "message": "One or more metrics or parameters are incompatible with the selected model."
+        }
+      ],
+      "run_accepted": false,
+      "elapsed_seconds": 0.003
+    }
+  }
+}

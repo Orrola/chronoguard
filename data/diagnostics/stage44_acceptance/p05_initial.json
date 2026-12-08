@@ -1,0 +1,19 @@
+{
+  "id": "P05",
+  "phase": "initial",
+  "source": "Chrome against the local service and frozen artifacts",
+  "acceptance_protocol_sha256": "274f4bd9cfa946d4fa3cbab3052a1644f837c41e85804e0e5dbe01fc9d6940c9",
+  "recorded_at": "2026-12-07T20:41:26.735Z",
+  "passed": true,
+  "elapsed_seconds": 0.805,
+  "sample_sizes": [
+    19,
+    3
+  ],
+  "rmse": {
+    "historical_c": 1.167915921577881,
+    "historical_d": 1.055836548533983,
+    "out_of_time_c": 0.9417669826803199,
+    "out_of_time_d": 0.9456465686015394
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "J01",
+  "phase": "initial",
+  "source": "Chrome on the local production build and same-origin API",
+  "protocol_sha256": "c1743c24e94210f854d4cfdde9358e832869d3d4fd24371364aaa82249a3c97b",
+  "recorded_at": "2026-12-07T22:11:59.352Z",
+  "passed": false,
+  "browser_status": "failed",
+  "route": "/audit",
+  "elapsed_seconds": 45.229,
+  "provider_usage": {
+    "fred_http_requests": 10.0,
+    "model_calls_recorded": 9.0,
+    "charged_tool_calls": 8.0,
+    "duration_seconds": 44.540468,
+    "token_usage_by_agent": {
+      "Lead Agent": {
+        "input": 2859,
+        "output": 75,
+        "thinking": 939,
+        "total": 3873
+      },
+      "Availability Auditor": {
+        "input": 5058,
+        "output": 99,
+        "thinking": 809,
+        "total": 5966
+      },
+      "Revision Auditor": {
+        "input": 1219,
+        "output": 61,
+        "thinking": 141,
+        "total": 1421
+      }
+    }
+  },
+  "failure": "The test compared the full SSE URL and missed its query string. The terminal event and report were visible.",
+  "backend_report_status": "completed",
+  "first_recorded_release": "2024-04-25",
+  "eligible_observation": "2023-10-01",
+  "eligible_value": 3.4,
+  "usage_risk": "POTENTIAL_RISK"
+}

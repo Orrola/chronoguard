@@ -1,0 +1,60 @@
+{
+  "id": "P02",
+  "phase": "initial",
+  "source": "Chrome against the local service and frozen artifacts",
+  "acceptance_protocol_sha256": "274f4bd9cfa946d4fa3cbab3052a1644f837c41e85804e0e5dbe01fc9d6940c9",
+  "recorded_at": "2026-12-07T20:41:07.092Z",
+  "passed": true,
+  "elapsed_seconds": 15.754,
+  "evaluation_status": "evaluation_planned",
+  "computed_metrics": 0,
+  "recommendations": 5,
+  "parallel_dispatch": true,
+  "status": "completed",
+  "evidence_count": 9,
+  "execution": {
+    "duration_seconds": 15.499236,
+    "model_calls_recorded": 9,
+    "fred_http_requests": 10,
+    "token_usage_by_agent": {
+      "Lead Agent": {
+        "input_tokens": 5561,
+        "output_tokens": 113,
+        "thinking_tokens": 1134,
+        "total_tokens": 6808
+      },
+      "Availability Auditor": {
+        "input_tokens": 1662,
+        "output_tokens": 61,
+        "thinking_tokens": 384,
+        "total_tokens": 2107
+      },
+      "Revision Auditor": {
+        "input_tokens": 1271,
+        "output_tokens": 63,
+        "thinking_tokens": 199,
+        "total_tokens": 1533
+      },
+      "Model Impact Analyst": {
+        "input_tokens": 634,
+        "output_tokens": 43,
+        "thinking_tokens": 197,
+        "total_tokens": 874
+      }
+    }
+  },
+  "roles": [
+    {
+      "role": "availability",
+      "status": "completed"
+    },
+    {
+      "role": "revision",
+      "status": "completed"
+    },
+    {
+      "role": "model_impact",
+      "status": "completed"
+    }
+  ]
+}

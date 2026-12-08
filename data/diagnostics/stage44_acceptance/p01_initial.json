@@ -1,0 +1,51 @@
+{
+  "id": "P01",
+  "phase": "initial",
+  "source": "Chrome against the local service and frozen artifacts",
+  "acceptance_protocol_sha256": "274f4bd9cfa946d4fa3cbab3052a1644f837c41e85804e0e5dbe01fc9d6940c9",
+  "recorded_at": "2026-12-07T20:40:50.759Z",
+  "passed": true,
+  "elapsed_seconds": 10.904,
+  "assessed_cutoffs": 3,
+  "exports": [
+    "report_json",
+    "feature_csv"
+  ],
+  "status": "completed",
+  "evidence_count": 12,
+  "execution": {
+    "duration_seconds": 10.739132,
+    "model_calls_recorded": 6,
+    "fred_http_requests": 11,
+    "token_usage_by_agent": {
+      "Lead Agent": {
+        "input_tokens": 2607,
+        "output_tokens": 78,
+        "thinking_tokens": 397,
+        "total_tokens": 3082
+      },
+      "Availability Auditor": {
+        "input_tokens": 568,
+        "output_tokens": 44,
+        "thinking_tokens": 193,
+        "total_tokens": 805
+      },
+      "Revision Auditor": {
+        "input_tokens": 673,
+        "output_tokens": 44,
+        "thinking_tokens": 173,
+        "total_tokens": 890
+      }
+    }
+  },
+  "roles": [
+    {
+      "role": "availability",
+      "status": "completed"
+    },
+    {
+      "role": "revision",
+      "status": "completed"
+    }
+  ]
+}

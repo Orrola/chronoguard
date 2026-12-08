@@ -385,7 +385,8 @@ def _safe_user_text(text):
 
 
 def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budget=ExecutionBudget(),
-              agents=None, demo_root=DEMO_ROOT, on_progress=None, historical_budget=HistoricalBudget()) -> LeadResult:
+              agents=None, demo_root=DEMO_ROOT, on_progress=None, historical_budget=HistoricalBudget(),
+              route_validated=False) -> LeadResult:
     """Run a bounded Lead investigation using natural language and optional structured inputs."""
     if isinstance(request, str) and len(request) <= 2400 and re.search(
             r"\b(?:model d|(?:saved|predefined|chronoguard)\s+(?:pit\s+)?remediation)\b", request, re.IGNORECASE
@@ -590,6 +591,31 @@ def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budge
         else:
             status = "completed"
         return (status, tuple(ids), tuple(dict.fromkeys(fields))), ToolReply({}, args, tuple(ids))
+
+    if route_validated:
+        if not authoritative:
+            raise ValueError("Deterministic routing requires a validated structured scope.")
+        roles = tuple(role for role in ("availability", "revision") if role in ctx.plan.dimensions)
+        routes = {("availability", "revision"): "run_parallel_audit", ("availability",): "run_availability_auditor",
+                  ("revision",): "run_revision_auditor"}
+        steps = [(routes[roles], {"feature_indices": list(range(len(ctx.plan.features))), "focus": "general"})] if roles else []
+        if "model_impact" in ctx.plan.dimensions:
+            steps.append(("run_model_impact_analyst", {"topic": ctx.plan.impact_topic}))
+        evidence = []
+        try:
+            for name, arguments in steps:
+                ctx.emit("tool_started", role="lead", tool=name)
+                reply = execute(name, arguments)
+                evidence.extend(reply.evidence_ids)
+                ctx.emit("tool_completed", role="lead", tool=name, status="completed", evidence_ids=reply.evidence_ids)
+            (ctx.status, selected, _), _ = submit({"evidence_ids": list(dict.fromkeys(evidence)), "clarification_fields": []})
+        except ValueError:
+            ctx.errors.append("The validated investigation did not finish every requested route within its execution limits.")
+            ctx.status = "partially_completed" if evidence else "execution_failed"
+            selected = tuple(dict.fromkeys(evidence))
+        ctx.finished_at = datetime.now(timezone.utc)
+        ctx.emit("run_finished", status=ctx.status)
+        return LeadResult(build_report(ctx, evidence_ids=selected), ctx, backend.model, 0, (), None)
 
     model = backend.with_deadline(ctx.deadline) if hasattr(backend, "with_deadline") else backend
     hint = _required(request.text, request.dimensions)

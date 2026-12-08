@@ -1,0 +1,73 @@
+substitutions:
+  _REGION: europe-west1
+  _REPOSITORY: chronoguard
+  _SERVICE: chronoguard
+  _RUNTIME_ACCOUNT: chronoguard-runtime
+  _FRED_SECRET: chronoguard-fred-api-key
+  _FRED_SECRET_VERSION: '1'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: Build Linux image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --platform=linux/amd64
+      - --tag
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$COMMIT_SHA
+      - .
+
+  - id: Smoke test isolated image
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -euc
+      - |
+        docker run --rm --network none -i "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$COMMIT_SHA" python - <<'PY'
+        from pathlib import Path
+        from fastapi.testclient import TestClient
+        from app.http_api.main import app
+
+        for path in (".env", "AGENTS.md", ".git", "frontend/node_modules", "data/diagnostics/evaluation"):
+            assert not Path(path).exists(), path
+        with TestClient(app) as client:
+            assert client.get("/api/v1/health").json()["status"] == "operational"
+            for path in ("/", "/audit", "/data", "/experiments", "/methodology"):
+                assert client.get(path).status_code == 200, path
+            for path in ("/.env", "/AGENTS.md", "/api/v1/unknown"):
+                assert client.get(path).status_code == 404, path
+            assert client.get("/api/v1/experiments/overview").json()["status"] == "verified"
+            assert client.get("/api/v1/experiments/provenance").json()["protocol_sha256"] == "312cfcacb76a9aba3c2f7ba2ba2266a47797c4b046c7467fcb20692a509edca9"
+        PY
+
+  - id: Publish commit image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$COMMIT_SHA
+
+  - id: Deploy verified image
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --project=$PROJECT_ID
+      - --region=${_REGION}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$COMMIT_SHA
+      - --service-account=${_RUNTIME_ACCOUNT}@$PROJECT_ID.iam.gserviceaccount.com
+      - --update-secrets=FRED_API_KEY=${_FRED_SECRET}:${_FRED_SECRET_VERSION}
+      - --update-env-vars=GOOGLE_CLOUD_PROJECT=$PROJECT_ID,GOOGLE_CLOUD_LOCATION=global,VERTEX_MODEL=gemini-3.5-flash,CHRONOGUARD_SECURE_COOKIE=1,CHRONOGUARD_AUDIT_CONCURRENCY=2,CHRONOGUARD_AUDITS_PER_MINUTE=3,CHRONOGUARD_FRED_READS_PER_MINUTE=20,CHRONOGUARD_RUN_TTL=900
+      - --port=8080
+      - --execution-environment=gen2
+      - --cpu=1
+      - --memory=1Gi
+      - --concurrency=8
+      - --timeout=300s
+      - --max=1
+      - --no-cpu-throttling
+      - --startup-probe=httpGet.path=/api/v1/health,httpGet.port=8080,timeoutSeconds=2,periodSeconds=5,failureThreshold=12
+      - --quiet

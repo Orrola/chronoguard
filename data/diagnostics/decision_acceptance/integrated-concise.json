@@ -1,0 +1,24 @@
+{
+  "source": "Local Chrome with real FRED and Vertex",
+  "scenario": "Concise explicit integrated scope",
+  "passed": false,
+  "posts": 1,
+  "execution_captured": false,
+  "report_status": "clarification_required",
+  "question": "metrics",
+  "execution_issue": "scope_validation",
+  "validation_message": null,
+  "browser_seconds": 13.045,
+  "fred_requests": 1,
+  "model_calls": 2,
+  "tokens": {
+    "Lead Agent": {
+      "input_tokens": 3466,
+      "output_tokens": 255,
+      "thinking_tokens": 2158,
+      "total_tokens": 5879
+    }
+  },
+  "routing": [],
+  "recommendations": []
+}

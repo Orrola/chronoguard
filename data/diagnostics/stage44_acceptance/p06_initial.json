@@ -1,0 +1,13 @@
+{
+  "id": "P06",
+  "phase": "initial",
+  "source": "Chrome against the local service and frozen artifacts",
+  "acceptance_protocol_sha256": "274f4bd9cfa946d4fa3cbab3052a1644f837c41e85804e0e5dbe01fc9d6940c9",
+  "recorded_at": "2026-12-07T20:41:27.098Z",
+  "passed": true,
+  "elapsed_seconds": 0.294,
+  "validation_status": 422,
+  "error_field": "evaluation_configuration",
+  "run_accepted": false,
+  "recovered_csv": true
+}

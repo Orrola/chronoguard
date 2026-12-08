@@ -3,8 +3,12 @@
 .env.*
 !.env.example
 .aws/
+.docker/
 .gcloud/
+.config/gh/
 .config/gcloud/
+.netrc
+.npmrc
 application_default_credentials.json
 credentials.json
 service-account*.json

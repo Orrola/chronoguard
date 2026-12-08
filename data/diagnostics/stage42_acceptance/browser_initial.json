@@ -1,0 +1,31 @@
+{
+  "case": "I07",
+  "passed": true,
+  "source": "Chrome to FastAPI, live FRED and Vertex ADC",
+  "recorded_at": "2026-12-07T19:19:34.370Z",
+  "elapsed_seconds": 33.724,
+  "submissions": 1,
+  "risk": "POTENTIAL_RISK",
+  "eligible_alternative": "2024-01-01",
+  "backend_status": "completed",
+  "evidence_count": 5,
+  "execution": {
+    "model_calls_recorded": 4,
+    "fred_http_requests": 7,
+    "token_usage_by_agent": {
+      "Lead Agent": {
+        "input_tokens": 2719,
+        "output_tokens": 60,
+        "thinking_tokens": 898,
+        "total_tokens": 3677
+      },
+      "Availability Auditor": {
+        "input_tokens": 1515,
+        "output_tokens": 58,
+        "thinking_tokens": 284,
+        "total_tokens": 1857
+      }
+    },
+    "duration_seconds": 30.989768
+  }
+}
