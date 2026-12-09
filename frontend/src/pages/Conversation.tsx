@@ -4,15 +4,16 @@ import { Link } from 'react-router'
 import { asIndicator, workspaceClient } from '../api/client'
 import type { ConversationResult, ConversationScope, InvestigationReport, ModelSpecification } from '../api/contracts'
 import { DateField } from '../components/DateField'
+import { InvestigationAccess } from '../components/InvestigationAccess'
 import { InvestigationFailure, ResearchReport } from '../components/ResearchReport'
 import { ExecutionPreview } from '../components/reports'
 import { Button, Notice, PageHeader } from '../components/ui'
 import { addIndicator, buildAuditRequest, riskLabels, taskLabels } from '../lib/auditDraft'
+import { revealReportTarget } from '../lib/reportData'
 import { useAuditDraft } from '../lib/useAuditDraft'
 import type { useAuditRun } from '../lib/useAuditRun'
 
-type Entry = { role: 'researcher' | 'chronoguard'; text: string }
-export type ConversationDraft = { message: string; entries: Entry[] }
+import type { ConversationDraft } from '../lib/useInvestigations'
 
 const examples = [
   ['Historical availability', 'Was U.S. real GDP growth (A191RL1Q225SBEA) for 2024 Q1 available at the forecast cutoff of 2024-03-31? I was planning to use it.'],
@@ -38,10 +39,13 @@ function ScopeSummary({ result }: { result: ConversationResult }) {
         {scope.model_specification && <div><dt>Model</dt><dd>{[scope.model_specification.model_type,
           scope.model_specification.prediction_task && taskLabels[scope.model_specification.prediction_task],
           scope.model_specification.prediction_target].filter(Boolean).join(' · ')}</dd></div>}
+        {scope.model_specification?.forecast_horizon && <div><dt>Forecast horizon</dt><dd>{scope.model_specification.forecast_horizon}</dd></div>}
         {scope.evaluation_mode && <div><dt>Evaluation</dt><dd>{scope.evaluation_mode.replaceAll('_', ' ')}</dd></div>}
         {scope.evaluation_configuration?.primary_metric && <div><dt>Metrics</dt><dd>{[scope.evaluation_configuration.primary_metric,
           ...(scope.evaluation_configuration.secondary_metrics ?? [])].join(', ')}</dd></div>}
       </dl>
+      {result.model_inferences?.prediction_task && <p className="field-note">Prediction task: {result.model_inferences.prediction_task}</p>}
+      {result.model_inferences?.classification_subtype && <p className="field-note">Output type: {result.model_inferences.classification_subtype}</p>}
       {!!result.defaults.length && <p className="field-note">Defaults applied: {result.defaults.map(key => defaults[key] ?? key).join(', ')}.</p>}
       <p className="field-note">Check extracted details against the research request before reusing them.</p>
     </div>
@@ -58,11 +62,12 @@ function reportSummary(report: InvestigationReport) {
   ].filter(Boolean).join(' ')
 }
 
-export function Conversation({ draft, change, lifecycle }: {
-  draft: ConversationDraft; change: (value: ConversationDraft) => void; lifecycle: ReturnType<typeof useAuditRun>
+export function Conversation({ draft, change, lifecycle, newInvestigation, create }: {
+  draft: ConversationDraft; change: (value: ConversationDraft, id?: string) => void; lifecycle: ReturnType<typeof useAuditRun>
+  newInvestigation: () => void; create: (message: string) => void
 }) {
   const [manualDraft, setManualDraft] = useAuditDraft()
-  const [date, setDate] = useState('')
+  const date = draft.answerDate ?? ''
   const [wide, setWide] = useState(false)
   const [attach, setAttach] = useState(false)
   const [transfer, setTransfer] = useState('')
@@ -73,6 +78,8 @@ export function Conversation({ draft, change, lifecycle }: {
   const finished = question ? null : lifecycle.report
   const correctionReady = !finished || /^correction:/i.test(draft.message.trim())
   const hasWorkspace = Boolean(lifecycle.run || lifecycle.busy || draft.entries.length)
+  const unavailable = lifecycle.inaccessible || (lifecycle.reportUnavailable ? 'unavailable' : null)
+  const publicQuestion = examples.find(([, message]) => message === draft.entries[0]?.text)?.[1]
   const mapped = manualDraft.datasets.length ? buildAuditRequest('evaluation', manualDraft)?.prediction_outputs : undefined
   const changeMessage = (message: string) => change({ ...draft, message })
 
@@ -84,10 +91,9 @@ export function Conversation({ draft, change, lifecycle }: {
       ...(attach && mapped ? { prediction_outputs: mapped } : {}) })
     if (!accepted) return
     const isContinuation = Boolean(question || finished && /^correction:/i.test(message))
-    const entries: Entry[] = isContinuation
+    const entries: ConversationDraft['entries'] = isContinuation
       ? [...draft.entries, ...(question ? [{ role: 'chronoguard' as const, text: question.text }] : [])] : []
-    change({ message: '', entries: [...entries, { role: 'researcher', text: message.trim() }] })
-    setDate('')
+    change({ message: '', entries: [...entries, { role: 'researcher', text: message.trim() }] }, accepted.investigationId)
   }
 
   const failed = lifecycle.run?.status === 'failed'
@@ -96,14 +102,6 @@ export function Conversation({ draft, change, lifecycle }: {
     if (!canRetry || lifecycle.busy || !lifecycle.run) return
     void lifecycle.submit({ message: 'Retry investigation.', previous_run_id: lifecycle.run.run_id, retry: true,
       ...(result?.configuration.evaluation_mode === 'provided_predictions' && mapped ? { prediction_outputs: mapped } : {}) })
-  }
-
-  function reset() {
-    lifecycle.clear()
-    change({ message: '', entries: [] })
-    setDate('')
-    setWide(false)
-    requestAnimationFrame(() => prompt.current?.focus())
   }
 
   async function importScope(scope: ConversationScope) {
@@ -165,7 +163,8 @@ export function Conversation({ draft, change, lifecycle }: {
     <PageHeader title="Model Risk Audit" action={<Link className="button button--secondary" to="/audit?mode=full"><Settings2 size={16} aria-hidden />Configure Manually</Link>}>
       Investigate financial modeling risks with the ChronoGuard research assistant.
     </PageHeader>
-    <div className={'conversation-layout' + (hasWorkspace ? ' conversation-layout--active' : '') + (wide ? ' conversation-layout--wide' : '')}>
+    {unavailable ? <InvestigationAccess state={unavailable} startNew={newInvestigation}
+      reuse={publicQuestion ? () => create(publicQuestion) : undefined} /> : <div className={'conversation-layout' + (hasWorkspace ? ' conversation-layout--active' : '') + (wide ? ' conversation-layout--wide' : '')}>
       <div className="page-stack compact-stack">
         {!hasWorkspace && <section className="panel conversation-intro">
           <span className="icon-tile"><MessageSquareText size={21} aria-hidden /></span>
@@ -182,7 +181,7 @@ export function Conversation({ draft, change, lifecycle }: {
           <p>{question.text}</p>
           {result.validation_message && <p className="field-note">{result.validation_message}</p>}
           {result.can_continue && ['forecast_cutoff', 'observation_period'].includes(question.field) && <div className="conversation-short-answer">
-            <DateField label={question.field === 'forecast_cutoff' ? 'Forecast cutoff' : 'Observation date'} value={date} onChange={setDate} required />
+            <DateField label={question.field === 'forecast_cutoff' ? 'Forecast cutoff' : 'Observation date'} value={date} onChange={answerDate => change({ ...draft, answerDate })} required />
             <Button variant="secondary" disabled={lifecycle.busy || !/^\d{4}-\d\d-\d\d$/.test(date)} onClick={() => { void send((question.field === 'forecast_cutoff' ? 'The forecast cutoff is ' : 'The observation date is ') + date + '.') }}>
               {question.field === 'forecast_cutoff' ? 'Use cutoff' : 'Use observation date'}
             </Button>
@@ -198,13 +197,13 @@ export function Conversation({ draft, change, lifecycle }: {
           {!result.can_continue && <Notice tone="warning">The conversation reached its turn limit. Complete the scope in manual configuration.</Notice>}
         </section>}
         {finished && !failed && <section className="panel conversation-turn"><h2>Investigation summary</h2><p>{reportSummary(finished)}</p>
-          {finished.evidence_ids.length > 0 && <a className="text-link" href="#report-evidence">Review supporting evidence</a>}
+          {finished.evidence_ids.length > 0 && <a className="text-link" href="#report-evidence" onClick={() => revealReportTarget('report-evidence')}>Review supporting evidence</a>}
           <p className="field-note">Use Correction: to update this scope before starting another run.</p>
         </section>}
         {result && <><ScopeSummary result={result} /><div className="button-row"><Button variant="secondary" disabled={transferring}
           onClick={() => { void importScope(result.configuration) }}>Copy resolved fields to manual configuration</Button>
           {transfer && <p className="field-note" role="status">{transfer}</p>}</div></>}
-        {failed ? <div className="button-row"><Button variant="secondary" onClick={reset}>New conversation</Button>
+        {failed ? <div className="button-row"><Button variant="secondary" onClick={newInvestigation}>New conversation</Button>
           {result?.configuration.evaluation_mode === 'provided_predictions' && !mapped?.length && <Link className="text-link" to="/audit?mode=evaluation">Reattach prediction CSV</Link>}
         </div> : <form className="panel conversation-composer" onSubmit={event => { event.preventDefault(); void send(draft.message) }}>
           <label htmlFor="research-message">{question ? 'Your answer' : finished ? 'Correction to this investigation' : 'Research question'}</label>
@@ -220,7 +219,7 @@ export function Conversation({ draft, change, lifecycle }: {
             </Button>
             {mapped?.length ? <label className="choice"><input type="checkbox" checked={attach} onChange={event => setAttach(event.target.checked)} />Include mapped predictions</label>
               : <Link className="text-link" to="/audit?mode=evaluation"><FileUp size={15} aria-hidden />Configure prediction CSV</Link>}
-            {hasWorkspace && <Button variant="secondary" disabled={lifecycle.busy} onClick={reset}>New conversation</Button>}
+            {hasWorkspace && <Button variant="secondary" disabled={lifecycle.busy} onClick={newInvestigation}>New conversation</Button>}
           </div>
         </form>}
         {!hasWorkspace && <section className="conversation-examples" aria-label="Example research prompts">
@@ -243,6 +242,6 @@ export function Conversation({ draft, change, lifecycle }: {
       {finished && wide && <div className="conversation-expanded page-stack compact-stack"><div className="button-row">
         <Button variant="secondary" onClick={() => setWide(false)}>Return to split view</Button>
       </div><ResearchReport report={finished} retry={canRetry ? retry : undefined} /></div>}
-    </div>
+    </div>}
   </div>
 }

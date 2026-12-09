@@ -1,9 +1,9 @@
-import { ArrowRight, Download, FileSearch } from 'lucide-react'
+import { Download, FileSearch } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { InvestigationReport } from '../api/contracts'
 import { comparisonCsv, download, featureCsv, metricCsv, reportFilename } from '../lib/exportData'
 import { formatDate, formatTimestamp } from '../lib/dates'
-import { featureInfo, historicalRows, label, list, object, percent, precise, records, reportMetrics, revisionRows, shown, strings, text } from '../lib/reportData'
+import { featureInfo, historicalRows, label, list, object, percent, precise, records, reportMetrics, revealReportTarget, revisionRows, shown, strings, text } from '../lib/reportData'
 import type { Row } from '../lib/reportData'
 import { executionLabel } from '../lib/executionProgress'
 import { Button, DataTable, Notice, Status } from './ui'
@@ -27,14 +27,8 @@ function Risk({ status }: { status: unknown }) {
 function EvidenceLinks({ ids, registry }: { ids: unknown; registry: Row }) {
   const known = [...new Set(strings(ids))].filter(id => id in registry)
   if (!known.length) return <>Unavailable</>
-  return <span className="evidence-links">{known.map(id => <a key={id} href={`#${evidenceAnchor(id)}`} onClick={() => {
-    const detail = document.getElementById(evidenceAnchor(id))
-    if (detail instanceof HTMLDetailsElement) {
-      detail.open = true
-      const parent = detail.parentElement?.closest('details')
-      if (parent) parent.open = true
-    }
-  }}>{id}</a>)}</span>
+  return <span className="evidence-links">{known.map(id => <a key={id} href={`#${evidenceAnchor(id)}`}
+    onClick={() => revealReportTarget(evidenceAnchor(id))}>{id}</a>)}</span>
 }
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -180,7 +174,7 @@ function FeatureResults({ report, role }: { report: InvestigationReport; role: '
       const checks = Object.values(registry).map(object).filter(item => item.feature_index === i &&
         ['recorded_version_check', 'reported_usage_check'].includes(text(item.query_mode)))
       return <div key={i} className="feature-report">
-        <div className="feature-report-heading"><h4>{text(info.series_id ?? info.name, `Feature ${i + 1}`)}</h4><Risk status={object(feature.usage_status_by_dimension)[role]} /></div>
+        <div className="feature-report-heading"><h4>{indicatorName(report, i)} <code>{text(info.series_id, '')}</code></h4><Risk status={object(feature.usage_status_by_dimension)[role]} /></div>
         <KeyValues entries={role === 'availability' ? [
           ['Observation period', pair(info.observation_start, info.observation_end)], ['Forecast cutoff', day(report.forecast_cutoff)],
           ['Historical availability', label(feature.historical_availability)], ['Feature eligibility', label(feature.feature_eligibility)],
@@ -198,9 +192,12 @@ function FeatureResults({ report, role }: { report: InvestigationReport; role: '
             day(row.cutoff), unit(row.point_in_time_value ?? list(row.values)[0], row.units),
             <EvidenceLinks key={index} ids={[row.evidence_id]} registry={registry} />])} />}
         {role === 'revision' && comparisons.filter(item => shown(item.matched)).map((stats, index) => <KeyValues key={index} entries={[
-          ['Matched cutoff/comparison observations', text(stats.matched)], ['Changed matched values', text(stats.changed)],
+          ['Matched cutoff/comparison observations', text(stats.matched)], ['Changed matched values', stats.matched === 0 ? 'Not measurable' : text(stats.changed)],
           ['Latest values without cutoff evidence', text(list(stats.latest_without_as_of_value).length)], ['Comparison vintage', shown(stats.comparison_vintage) ? day(stats.comparison_vintage) : 'Latest'],
         ]} />)}
+        {role === 'revision' && !records(object(report.decision_context).temporal_findings).some(row =>
+          row.feature_index === i && row.revision_unquantifiable) && comparisons.some(stats => stats.matched === 0) &&
+          <p>No comparable cutoff and comparison values were verified.</p>}
         {role === 'revision' && revisions.length > 0 && <FieldTable title="Point-in-time revision comparison"
           headers={['Observation', 'PIT value', 'Comparison vintage', 'Comparison value', 'Signed change', 'Absolute change', 'Evidence']}
           values={revisions.map((row, index) => [day(row.observation_date), unit(row.point_in_time_value, row.units),
@@ -251,7 +248,6 @@ function Evaluation({ report }: { report: InvestigationReport }) {
         ['Controlled experiment verified', yesNo(evaluation.controlled_experiment_verified)],
       ] as [string, ReactNode][]),
     ]} />
-    {planning && <Notice>ChronoGuard has identified an evaluation strategy. Customer-specific performance requires the actual outcomes and prediction outputs listed below.</Notice>}
     {requirements.length > 0 && <FieldTable title="Metric requirements and readiness"
       headers={['Metric', 'Implementation', 'Status', 'Required inputs', 'Missing inputs', 'Missing parameters']}
       values={requirements.map(row => [text(object(row.definition).display_name ?? row.metric_id), label(row.implementation_status),
@@ -276,61 +272,144 @@ function Evaluation({ report }: { report: InvestigationReport }) {
   </>
 }
 
+const priorities: Record<string, string> = {
+  correct_temporal_risk: 'Correct identified temporal risks',
+  evaluate_predictive_contribution: 'Evaluate predictive contribution after correction',
+  explore_optional_improvements: 'Explore optional model or feature improvements',
+}
+
+function indicatorName(report: InvestigationReport, index: number) {
+  const info = featureInfo(report, index)
+  return text(info.title ?? info.name ?? info.series_id, `Feature ${index + 1}`)
+}
+
+function Correction({ row, report }: { row: Row; report: InvestigationReport }) {
+  return <div className="report-visual report-action">
+    <h5>{text(row.title)} <code>{text(row.series_id)}</code></h5>
+    <p><strong>Replace the unavailable input.</strong> {text(row.period)} ({day(row.observation_date)}) was outside the cutoff information set.</p>
+    <p><strong>Eligible observation.</strong> Use {text(row.alternative_period)} ({day(row.alternative_date)}) from the same series,
+      with a value of {unit(row.value, row.units)} in the archived vintage as of {day(row.cutoff)}.
+      The returned vintage includes that cutoff. <EvidenceLinks ids={[row.alternative_evidence_id]} registry={report.evidence_registry} /></p>
+    <p>Moving to an earlier reference period adds lag and may lose information about recent economic conditions. Its predictive usefulness has not been evaluated.</p>
+  </div>
+}
+
+function OtherCorrection({ item, report }: { item: Row; report: InvestigationReport }) {
+  const action = object(item.proposed_action)
+  const position = records(report.configuration.feature_inputs).findIndex(row => row.series_id === action.series_id)
+  const original = featureInfo(report, position)
+  return <div className="report-visual report-action">
+    <h5>{position >= 0 ? indicatorName(report, position) : text(item.title)} {shown(action.series_id) && <code>{text(action.series_id)}</code>}</h5>
+    <p><strong>Original input.</strong> {position >= 0 ? pair(original.observation_start, original.observation_end) : 'See the supporting evidence.'}</p>
+    {shown(action.series_id) && <p><strong>Cutoff-valid input.</strong> {strings(action.observation_dates).join(', ')}
+      {' · '}{list(action.values).map(value => unit(value, action.units)).join(', ')} · archived as of {day(action.as_of)}.</p>}
+    {item.recommendation_category === 'observation_period_correction'
+      ? <p>The same series is measured over an earlier reference period. This adds lag and may reduce timeliness. Predictive usefulness has not been evaluated.</p>
+      : <p>A version introduced after the cutoff would give the model information it could not use at that forecast origin. The observation period stays the same; its vintage changes. Predictive usefulness has not been evaluated.</p>}
+    <p>Evidence: <EvidenceLinks ids={item.supporting_evidence_ids} registry={report.evidence_registry} /></p>
+  </div>
+}
+
 function Recommendations({ report }: { report: InvestigationReport }) {
-  const remediation = object(report.remediation)
-  const recommendations = records(remediation.recommendations)
+  const context = object(report.decision_context)
+  const recommendations = records(object(report.remediation).recommendations)
+  const corrections = records(context.corrections)
+  const unsuccessful = records(context.alternative_checks).filter(row => row.status === 'no_verified_alternative')
+  const displayed = new Set(corrections.map(row => row.alternative_evidence_id))
+  const otherCorrections = recommendations.filter(row => row.validation_status === 'verified_data_correction' &&
+    !displayed.has(list(row.supporting_evidence_ids)[0]))
+  const selected = records(context.priorities)
+  const analytical = records(object(report.model_analysis).interventions)
+  const candidates = !report.decision_context
+    ? recommendations.filter(row => row.validation_status === 'candidate_model_improvement').slice(0, 2)
+    : selected.flatMap(priority => recommendations.filter(row => row.recommendation_id === priority.recommendation_id)
+      .map(row => ({ ...row, priority: priority.priority }) as Row))
+  const unresolved = recommendations.find(row => row.validation_status === 'insufficient_evidence')
+  const saved = recommendations.filter(row => row.validation_status === 'experiment_validated_action')
   return <>
-    <p>Recommendation scope: <strong>{label(remediation.scope)}</strong></p>
-    {Object.entries(validationLabels).map(([status, name]) => {
-      const group = recommendations.filter(item => item.validation_status === status)
-      return group.length > 0 && <div className="recommendation-group" key={status}>
-        <h4>{name}</h4>
-        {group.map((item, index) => {
-          const observed = object(item.observed_experiment_result)
-          const action = object(item.proposed_action)
-          const position = records(report.configuration.feature_inputs).findIndex(row => row.series_id === action.series_id)
-          const original = position < 0 ? undefined : featureInfo(report, position)
-          return <details key={index} open={index === 0} className="feature-report">
-            <summary>{text(item.title)}</summary>
-            <p>{text(item.recommendation_description)}</p>
-            {status === 'verified_data_correction' && action.series_id != null && <div className="action-comparison">
-              <div><strong>Current Input</strong><span>{text(action.series_id)}</span>
-                <span>{original ? pair(original.observation_start, original.observation_end) : 'See the observation scope'}</span>
-                {position >= 0 && <span>{label(object(report.features[position]).feature_eligibility)}</span>}</div>
-              <ArrowRight size={17} aria-hidden />
-              <div><strong>Recommended Input</strong><span>{strings(action.observation_dates).join(', ')}</span>
-                <span>{list(action.values).map(value => unit(value, action.units)).join(', ')}</span>
-                <span>Archived as of {day(action.as_of)}</span></div>
-              {item.category === 'observation_period_correction' && <p className="field-note">An earlier observation changes the feature’s reference period. Recheck its meaning before using it.</p>}
-            </div>}
-            <KeyValues entries={[
-              ['Affected features', strings(item.affected_features).join(', ') || 'None specified'],
-              ['Rationale', text(item.rationale)], ['Expected mechanism', text(item.expected_mechanism)],
-              ['Required inputs', strings(item.required_inputs).join('; ') || 'None specified'],
-              ['Trade-offs', strings(item.tradeoffs).join('; ') || 'None specified'],
-              ['Validation method', text(item.validation_method)],
-              ['Evidence', <EvidenceLinks ids={item.supporting_evidence_ids} registry={report.evidence_registry} />],
-            ]} />
-            {!!Object.keys(object(item.proposed_action)).length && <details><summary>Proposed action details</summary>
-              <KeyValues entries={Object.entries(object(item.proposed_action)).map(([key, value]) => [label(key), Array.isArray(value) ? value.map(item => text(item)).join(', ') : text(value)])} />
-            </details>}
-            {!!Object.keys(observed).length && <Notice tone={observed.observed_status === 'observed_deterioration' ? 'warning' : 'info'}>
-              Predefined public-data experiment · {label(observed.observed_status)}
-              {shown(observed.relative_improvement) && <> · {percent(Math.abs(Number(observed.relative_improvement)))} relative {Number(observed.relative_improvement) < 0 ? 'deterioration' : 'improvement'}</>}
-              <KeyValues entries={[
-                ['Intervention', text(observed.intervention ?? item.title)], ['Baseline', text(observed.baseline)],
-                ['Metric', text(observed.metric ?? observed.metric_id)], ['Matched sample', text(observed.sample_size)],
-                ['Observed difference', precise(observed.signed_candidate_minus_baseline)],
-                ['Validation period', text(observed.validation_period ?? observed.cohort, 'Historical frozen cohort')],
-              ]} />
-            </Notice>}
-            <Bullets values={item.limitations} />
-          </details>
-        })}
-      </div>
+    {(corrections.length > 0 || otherCorrections.length > 0) && <div className="recommendation-group">
+      <h4>Verified data correction</h4>
+      {corrections.slice(0, 5).map((row, index) => <Correction key={index} row={row} report={report} />)}
+      {otherCorrections.slice(0, Math.max(0, 5 - corrections.length)).map((row, index) => <OtherCorrection key={index} item={row} report={report} />)}
+      {corrections.length + otherCorrections.length > 5 && <p>Additional cutoff-specific corrections are available in Technical Audit Details.</p>}
+    </div>}
+    {unsuccessful.map((row, index) => <p key={index}><strong>{text(row.title)}.</strong> The earlier-observation search found no eligible value for the {day(row.cutoff)} cutoff.
+      {' '}<EvidenceLinks ids={row.search_evidence_ids} registry={report.evidence_registry} /></p>)}
+    {analytical.length > 0 && <div className="recommendation-group">
+      <h4>Prioritized model modifications</h4>
+      <ol className="report-priorities">{analytical.map((row, index) => <li key={index}>
+        <p><strong>{text(row.title)}</strong> · Requires empirical validation</p>
+        <p>{text(row.rationale)} {shown(row.mechanism) && text(row.mechanism)}</p>
+        <p><strong>Trade-off.</strong> {text(row.tradeoffs)}</p>
+        {row.category === 'forecast_timing_adjustment' && <p>Consider a later cutoff only if it preserves the required decision lead time.</p>}
+        {row.category === 'feature_substitution' && <p>Verify the substitute’s historical availability and measurement before treating it as a replacement.</p>}
+        <p><strong>Test.</strong> {text(row.validation)} {text(row.additional_inputs)}</p>
+        <EvidenceLinks ids={row.evidence_ids} registry={report.evidence_registry} />
+      </li>)}</ol>
+    </div>}
+    {!analytical.length && candidates.length > 0 && <div className="recommendation-group">
+      <h4>Candidate model improvement</h4>
+      {object(report.model_analysis).status === 'rule_based_fallback' && <p>Rule-based guidance. Contextual prioritization was unavailable.</p>}
+      <ol className="report-priorities">{candidates.map((row, index) => <li key={index}>
+        <p><strong>{priorities[text(row.priority)] ?? text(row.title)}</strong></p>
+        {row.recommendation_category === 'feature_ablation' ? <p>After correcting the inputs, compare the corrected model with and without each affected feature. Keep the outcomes, forecast dates, and remaining inputs fixed.</p>
+          : <><p>{text(row.title)}. {text(row.recommendation_description, '')}</p>
+            {row.recommendation_category === 'forecast_timing_adjustment' && <p>Consider this only if a later decision still satisfies the required lead time.</p>}
+            {row.recommendation_category === 'feature_substitution' && <p>Check that a candidate measures a comparable concept and was historically available before testing its predictive value.</p>}</>}
+        <EvidenceLinks ids={row.supporting_evidence_ids} registry={report.evidence_registry} />
+      </li>)}</ol>
+    </div>}
+    {!corrections.length && !otherCorrections.length && !unsuccessful.length && !candidates.length && !analytical.length && !saved.length &&
+      <p>{text(unresolved?.recommendation_description, 'Verify an eligible earlier period or cutoff vintage before changing the input.')}</p>}
+    {saved.map((row, index) => {
+      const observed = object(row.observed_experiment_result)
+      return <Notice key={index}>Predefined public-data experiment · {text(row.title)}.
+        {shown(observed.relative_improvement) && <> {percent(Math.abs(Number(observed.relative_improvement)))} relative {Number(observed.relative_improvement) < 0 ? 'deterioration' : 'improvement'}.</>}
+        {' '}<EvidenceLinks ids={row.supporting_evidence_ids} registry={report.evidence_registry} />
+      </Notice>
     })}
-    {!recommendations.length && <p>No verified recommendations were returned for this scope.</p>}
+  </>
+}
+
+function RecommendationDetails({ report }: { report: InvestigationReport }) {
+  const remediation = object(report.remediation)
+  const corrections = records(object(report.decision_context).corrections)
+  return <>
+    {corrections.slice(5).map((row, index) => <Correction key={index} row={row} report={report} />)}
+    {records(remediation.recommendations).map((row, index) => <details key={index} className="report-note">
+      <summary>{text(row.title)} · {validationLabels[text(row.validation_status)] ?? label(row.validation_status)}</summary>
+      <dl className="report-action-technical">
+        {[['Affected features', strings(row.affected_features).join(', ')], ['Rationale', text(row.rationale, '')],
+          ['Expected mechanism', text(row.expected_mechanism, '')], ['Required inputs', strings(row.required_inputs).join('; ')],
+          ['Trade-offs', strings(row.tradeoffs).join('; ')], ['Validation method', text(row.validation_method, '')],
+          ...Object.entries(object(row.proposed_action)).map(([key, value]) => [label(key), Array.isArray(value) ? value.map(item => text(item)).join(', ') : text(value)]),
+        ].filter(([, value]) => value).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}
+      </dl>
+      {shown(row.observed_experiment_result) && <KeyValues entries={Object.entries(object(row.observed_experiment_result))
+        .filter(([, value]) => typeof value !== 'object').map(([key, value]) => [label(key), precise(value)])} />}
+      <p>Evidence: <EvidenceLinks ids={row.supporting_evidence_ids} registry={report.evidence_registry} /></p>
+      <Bullets values={row.limitations} />
+    </details>)}
     <Bullets values={remediation.limitations} />
+  </>
+}
+
+function ValidationPlan({ report }: { report: InvestigationReport }) {
+  const plan = object(object(report.decision_context).validation_plan)
+  const scenarios = records(plan.scenarios)
+  return <>
+    <h4>Proposed Model Evaluation Plan</h4>
+    {scenarios.length > 0 ? <>
+      {shown(plan.target) && <p><strong>Prediction target:</strong> {text(plan.target)}</p>}
+      <ol className="report-priorities">{scenarios.map((row, index) => <li key={index}><strong>{text(row.title)}</strong><p>{text(row.design)}</p></li>)}</ol>
+      {strings(plan.metrics).length > 0 && <p><strong>Primary metric:</strong> {strings(plan.metrics)[0]}
+        {strings(plan.metrics).length > 1 && <> · <strong>Secondary metrics:</strong> {strings(plan.metrics).slice(1).join(', ')}</>}</p>}
+      <p>{text(plan.alignment)} {text(plan.chronology)}</p>
+      <p><strong>Required inputs.</strong> {text(plan.required_inputs)}</p>
+      {shown(object(report.model_analysis).validation_focus) &&
+        <p><strong>Model-specific validation focus.</strong> {text(object(report.model_analysis).validation_focus)}</p>}
+    </> : <p>Supply aligned predictions and actual outcomes on chronological evaluation dates. Review the metric requirements in Technical Audit Details.</p>}
+    <p>These comparisons are proposed. No customer model was trained or scored.</p>
   </>
 }
 
@@ -385,6 +464,22 @@ function ExecutionDetails({ report }: { report: InvestigationReport }) {
 
 export function InvestigationFailure({ report, retry }: { report?: InvestigationReport | null; retry?: () => void }) {
   const reason = report?.execution_issue
+  if (report?.execution_issue_role === 'model_impact') {
+    const modelFailure: Record<string, string> = {
+      provider_timeout: 'The AI provider timed out during model analysis.',
+      investigation_deadline: 'Model analysis reached the investigation deadline.',
+      max_tokens: 'The provider reached its generation limit during model analysis.',
+      invalid_structured_output: 'The model analyst did not return the required structured analysis.',
+      evidence_reference: 'The model analysis could not be linked to the required evidence.',
+      validation_failure: 'The contextual model analysis did not pass validation.',
+    }
+    return <section className="report-failure" aria-label="Investigation recovery">
+      <h3>Model analysis could not be completed</h3>
+      <p>{modelFailure[text(reason)] ?? 'The model analyst did not finish within the available execution limits.'}</p>
+      <p>Any verified historical findings and deterministic evaluation results remain available in this report.</p>
+      {retry && <Button onClick={retry}>Retry Investigation</Button>}
+    </section>
+  }
   return <section className="report-failure" aria-label="Investigation recovery">
     <h3>Investigation could not be completed</h3>
     <p>{reason === 'provider_timeout' ? 'The AI provider did not respond within the allowed time. ChronoGuard could not verify all requested historical evidence.'
@@ -412,6 +507,7 @@ const verifiedRevision: Record<string, string> = {
 export function ResearchReport({ report, retry }: { report: InvestigationReport; retry?: () => void }) {
   const { dimensions } = report.configuration
   const config = object(report.configuration)
+  const context = object(report.decision_context)
   const features = records(report.features)
   const evaluation = object(report.model_evaluation)
   const historical = historicalRows(report)
@@ -423,8 +519,9 @@ export function ResearchReport({ report, retry }: { report: InvestigationReport;
     ? records(feature.recommended_eligible_alternatives)
     .filter(item => text(item.evidence_id) in report.evidence_registry).map(item => ({ item, index })) : [])
   const hasEvidence = Object.keys(report.evidence_registry).length > 0
+  const requested = report.task_contract?.unresolved ?? {}
   const scoped = features.flatMap((feature, index) => {
-    const info = featureInfo(report, index), name = text(info.series_id ?? info.name)
+    const info = featureInfo(report, index), name = indicatorName(report, index)
     const cutoff = report.forecast_cutoff ? ' at the ' + day(report.forecast_cutoff) + ' cutoff' : ''
     const observation = shown(info.observation_start) ? ' (' + pair(info.observation_start, info.observation_end) + ')' : ''
     return [
@@ -450,30 +547,46 @@ export function ResearchReport({ report, retry }: { report: InvestigationReport;
     : list(report.schedule).length ? 'Historical schedule' : 'Not applicable'
   const modelLabel = [model.model_type ?? model.custom_model_name, model.prediction_task, model.prediction_target].filter(shown).map(label).join(' · ')
   const base = reportFilename(report)
-  const hasActions = !!report.remediation || corrections.length > 0 || !historicalVerified && dimensions.some(role => role !== 'model_impact')
-  const findings = [
+  const diagnosed = records(context.temporal_findings)
+  const implicationNotes = records(context.implications)
+  const analytical = object(report.model_analysis)
+  const modelImplications = records(analytical.implications)
+  const evaluationMissing = Object.keys(requested).some(key => key.startsWith('evaluation_') || key.startsWith('metric:'))
+  const actionMissing = 'model_modifications' in requested || 'data_corrections' in requested
+  const impactMissing = 'model_reasoning' in requested || 'model_impact' in requested
+  const temporal = dimensions.some(role => role !== 'model_impact')
+  const hasImpact = modelImplications.length > 0 || impactMissing || dimensions.includes('model_impact') &&
+    (implicationNotes.length > 0 || hasComparison || evaluation.evaluation_mode === 'predefined_experiment')
+  const hasActions = actionMissing || records(context.alternative_checks).some(row => row.status === 'no_verified_alternative') ||
+    records(analytical.interventions).length > 0 || recommendations.length > 0 ||
+    records(context.corrections).length > 0 || !report.decision_context && corrections.length > 0
+  const hasEvaluation = Boolean(report.model_evaluation) || evaluationMissing
+  const validationLabel = planning || 'evaluation_plan' in requested ? 'Model Validation Plan' : 'Evaluation Results'
+  const comparedRevisions = features.flatMap((_, index) => revisionRows(report, index).filter(row =>
+    shown(row.point_in_time_value) && shown(row.comparison_value)).map(row => ({ row, index })))
+  const findings = diagnosed.length ? [] : [
     ...scoped,
-    ...(historical.length ? [historical.length + ' per-cutoff results were recorded. See the coverage summary for assessed and unresolved observations.'] : []),
-    ...(corrections.length ? [corrections.length + ' earlier eligible ' + (corrections.length === 1 ? 'observation was' : 'observations were') + ' identified from archived cutoff evidence.'] : []),
-    ...(planning ? ['Customer-specific model performance has not been measured. The evaluation plan identifies the required inputs.'] : []),
+    ...(historical.length ? [historical.length + ' per-cutoff results are recorded. Open Technical Audit Details to review assessed and unresolved observations.'] : []),
   ].slice(0, 5)
   const headings = [
-    ['report-summary', compactFailure ? 'Investigation scope' : 'Key Findings'],
-    ...(!compactFailure ? [
-      ['report-implications', 'Implications'], ...(hasActions ? [['report-remediation', 'Next Actions']] : []),
-      ...(dimensions.includes('availability') ? [['report-availability', 'Publication Lag']] : []),
-      ...(dimensions.includes('revision') ? [['report-revision', 'Data Revision']] : []),
-      ...(report.model_evaluation ? [['report-evaluation', 'Model Evaluation']] : []),
-    ] : []),
-    ['report-limitations', 'Validation & Limitations'], ...(hasEvidence ? [['report-evidence', 'Supporting Evidence']] : []),
-    ['report-execution', 'Execution & Usage'],
+    ['report-summary', 'Executive Findings'],
+    ...(!compactFailure && temporal ? [['report-temporal', 'Temporal Risk Analysis']] : []),
+    ...(hasImpact ? [['report-implications', 'Implications for Your Model']] : []),
+    ...(hasActions ? [['report-remediation', 'Data and Model Modification']] : []),
+    ...(hasEvaluation ? [['report-evaluation', validationLabel]] : []),
+    ['report-technical', 'Technical Audit Details'],
   ]
   return <article className="panel research-report" data-testid="live-report" aria-labelledby="report-preview">
     <div className="panel-header"><div><h2 id="report-preview"><FileSearch size={19} aria-hidden />Model Reliability Report</h2>
       <p>{report.objective?.length ? report.objective.map(label).join(', ') : 'Research findings and supporting evidence'}</p></div>
       <span className="page-state">{executionLabel(report.status)}</span></div>
     <div className="report-body">
-      {(failed || report.execution_issue === 'provider_timeout' || report.execution_issue === 'data_retrieval') &&
+      {Object.keys(requested).length > 0 && <Notice tone="warning">
+        <strong>Requested work remains unresolved.</strong>
+        <ul>{Object.entries(requested).map(([key, reason]) =>
+          <li key={key}>{label(key)} · {reason.includes(' ') ? reason : label(reason)}</li>)}</ul>
+      </Notice>}
+      {(failed || report.execution_issue_role === 'model_impact' || report.execution_issue === 'provider_timeout' || report.execution_issue === 'data_retrieval') &&
         <InvestigationFailure report={report} retry={retry} />}
       <div className="button-row report-downloads">
         <Button variant="secondary" onClick={() => download(base + '.json', JSON.stringify(report, null, 2), 'application/json')}><Download size={15} aria-hidden />Download report JSON</Button>
@@ -481,78 +594,116 @@ export function ResearchReport({ report, retry }: { report: InvestigationReport;
         {hasMetrics && <Button variant="secondary" onClick={() => download(base + '-metrics.csv', metricCsv(report), 'text/csv')}>Download metric CSV</Button>}
         {hasComparison && <Button variant="secondary" onClick={() => download(base + '-comparisons.csv', comparisonCsv(report), 'text/csv')}>Download comparison CSV</Button>}
       </div>
-      <nav className="report-nav" aria-label="Report sections">{headings.map(([id, title]) => <a className="text-link" key={id} href={'#' + id}>{title}</a>)}</nav>
-      <Section id="report-summary" title={compactFailure ? 'Investigation scope' : 'Key Findings'}>
+      <nav className="report-nav" aria-label="Report sections">{headings.map(([id, title]) => <a className="text-link" key={id} href={'#' + id} onClick={() => revealReportTarget(id)}>{title}</a>)}</nav>
+      <Section id="report-summary" title="01 — Executive Findings">
         <KeyValues entries={[
-          ['Investigation status', executionLabel(report.status)], ['Scope', dimensions.map(item => names[item]).join(', ') || 'Unavailable'],
+          ['Scope', dimensions.map(item => names[item]).join(', ') || 'Unavailable'],
           [report.forecast_cutoff ? 'Forecast cutoff' : 'Schedule', report.forecast_cutoff ? day(report.forecast_cutoff) : scheduleLabel],
-          ...(features.length ? [['Indicators', features.map((_, index) => text(featureInfo(report, index).series_id)).join(', ')]] as [string, ReactNode][] : []),
           ...(modelLabel ? [['Model', modelLabel]] as [string, ReactNode][] : []),
-          ['Model evaluation', report.model_evaluation ? executionLabel(text(evaluation.status)) : dimensions.includes('model_impact') ? 'Not assessed' : 'Not requested'],
+          ...(hasEvidence ? [['Evidence coverage', `${report.evidence_ids.length} cited records of ${Object.keys(report.evidence_registry).length} collected`]] as [string, ReactNode][] : []),
+          ...(dimensions.includes('model_impact') && evaluation.evaluation_mode !== 'predefined_experiment' ?
+            [['Customer performance', hasMetrics || hasComparison ? 'Computed from supplied predictions' : 'Not evaluated']] as [string, ReactNode][] : []),
+          ...(compactFailure && temporal ? [['Historical evidence', 'Not verified']] as [string, ReactNode][] : []),
         ]} />
-        {!compactFailure && <>
-          {report.status !== 'completed' && <Notice tone="warning">Results cover the evidence verified so far. Review unassessed or unresolved observations below.</Notice>}
-          <KeyValues entries={[
-            ...(dimensions.includes('availability') ? [['Publication Lag', scoped.some(value => value.includes('was unavailable')) ? 'Unavailable input identified'
-              : historical.length ? 'See assessed observation coverage' : features.some(row => row.historical_availability === 'available_for_examined_dates')
-                ? 'Observed availability verified' : 'Availability unresolved']] as [string, ReactNode][] : []),
-            ...(dimensions.includes('revision') ? [['Data Revision', features.some(row => ['difference_detected', 'recorded_changes_detected'].includes(text(row.revision_exposure)))
-              ? 'Differences observed' : historical.length ? 'See matched vintage results' : features.some(row => row.revision_exposure === 'no_difference_in_examined_values')
-                ? 'No differences in examined values' : 'Revision exposure unresolved']] as [string, ReactNode][] : []),
-            ...(dimensions.includes('model_impact') ? [['Model Evaluation', report.model_evaluation ? executionLabel(text(evaluation.status)) : 'Not assessed']] as [string, ReactNode][] : []),
-            ...(hasEvidence ? [['Evidence', Object.keys(report.evidence_registry).length + ' recorded · ' + report.evidence_ids.length + ' cited']] as [string, ReactNode][] : []),
-          ]} />
-          {findings.length ? <Bullets values={findings} /> : !hasMetrics && !hasComparison && <p>There are no verified findings to summarize for the requested scope.</p>}
-          {recommendations.length > 0 && <p><a className="text-link" href="#report-remediation">Recommended next action</a> · {text(recommendations[0].title)}.</p>}
+        {!compactFailure && report.status !== 'completed' && <Notice tone="warning">Results cover the evidence verified so far.</Notice>}
+        {diagnosed.length > 0 && <p><strong>{[...new Set(diagnosed.map(row => text(row.title)))].join(' and ')}</strong>
+          {' '}had observation periods that were unavailable at the historical cutoff. {records(context.corrections).length > 0
+            ? 'Use verified cutoff-valid observations before comparing forecast accuracy.'
+            : 'Verify historically eligible inputs before comparing forecast accuracy.'}</p>}
+        {diagnosed.length === 0 && comparedRevisions.some(({ row }) => Number(row.signed_difference) !== 0) &&
+          <p>Some matched archived values changed. Reconstruct the available vintage at each historical cutoff before evaluating the forecasts.</p>}
+        {planning && diagnosed.length === 0 && <p>Compare the proposed variants using matched forecast dates and realized outcomes.</p>}
+      </Section>
+      {!compactFailure && temporal && <Section id="report-temporal" title="02 — Temporal Risk Analysis">
+          {diagnosed.length > 0 && <ul className="report-findings">{diagnosed.slice(0, 5).map((row, index) => <li key={index}>
+            <strong>{text(row.title)}</strong> <code>{text(row.series_id)}</code>
+            <p>{text(row.period)} ({day(row.observation_date)}) had no available value at the {day(row.cutoff)} cutoff.
+              {shown(row.first_recorded_release) && <> First release recorded by ALFRED: {day(row.first_recorded_release)}.</>}
+              {shown(row.publication_lag_days) && <> Publication lag from period end: {text(row.publication_lag_days)} days.</>}
+              {shown(row.release_distance_days) && Number(row.release_distance_days) > 0 && <> This was {text(row.release_distance_days)} days after the cutoff.</>}
+              {' '}<EvidenceLinks ids={strings(row.evidence_ids).slice(0, 2)} registry={report.evidence_registry} /></p>
+          </li>)}</ul>}
+          {diagnosed.length > 5 && <p>{diagnosed.length} unavailable observation and cutoff pairs were verified. See the technical records for the full scope.</p>}
+          {diagnosed.some(row => row.revision_unquantifiable) && <p>Revision exposure could not be quantified for {[
+            ...new Set(diagnosed.filter(row => row.revision_unquantifiable).map(row => text(row.title))),
+          ].join(' and ')} where the requested observation had no cutoff value to match. Correct historical availability before evaluating revision differences.</p>}
+          {comparedRevisions.length > 0 && <ul className="report-findings">{comparedRevisions.slice(0, 5).map(({ row, index }, position) => <li key={position}>
+            <strong>{indicatorName(report, index)}</strong> · {day(row.observation_date)}.
+            {' '}Cutoff value {unit(row.point_in_time_value, row.units)}, comparison value {unit(row.comparison_value, row.units)},
+            signed change {unit(row.signed_difference, row.units)}. <EvidenceLinks ids={row.evidence_ids} registry={report.evidence_registry} />
+          </li>)}</ul>}
+          {list(report.historical_results).flatMap(value => {
+            const batch = object(value)
+            return Object.values(object(batch.summaries)).map(value => ({ role: batch.role, item: object(value) }))
+          }).slice(0, 5).map(({ role, item }, index) => {
+            const stats = object(item.statistics)
+            const position = features.findIndex((_, featureIndex) => featureInfo(report, featureIndex).series_id === item.series_id)
+            return <p key={index}><strong>{position >= 0 ? indicatorName(report, position) : text(item.series_id)}.</strong>{' '}
+              {role === 'availability' ? <>{text(stats.assessed)} of {text(stats.requested)} requested observations assessed.
+                {' '}{percent(stats.historical_availability_rate)} available among assessed observations.
+                {shown(stats.lag_median_days) && <> Median publication lag: {text(stats.lag_median_days)} days.</>}</>
+                : <>{text(stats.matched)} of {text(stats.requested)} requested observations had matched vintages.
+                  {Number(stats.matched) > 0 && <> {text(stats.changed)} changed. Maximum absolute revision: {unit(stats.maximum_absolute_difference, stats.magnitude_units)}.</>}</>}
+            </p>
+          })}
+          {findings.length > 0 ? <Bullets values={findings} />
+            : !diagnosed.length && temporal && !historicalVerified && <p>The available archive and retrieval evidence do not establish the requested historical observations.</p>}
+          {features.some((_, index) => featureInfo(report, index).usage === 'unknown') &&
+            <p>Historical availability and revisions can be assessed independently of what the model actually used. Actual usage was not established for inputs without provenance.</p>}
           {features.length > 0 && <details><summary>Feature risk overview</summary>
-            <FieldTable title="Feature risk findings" headers={['Series', 'Availability', 'Eligibility', 'Revision exposure', 'Actual usage risk']}
-              values={features.map((feature, index) => [text(featureInfo(report, index).series_id, 'Feature ' + (index + 1)),
+            <FieldTable title="Feature risk findings" headers={['Indicator', 'Availability', 'Eligibility', 'Revision exposure', 'Actual usage risk']}
+              values={features.map((feature, index) => [<span key={index}>{indicatorName(report, index)} <code>{text(featureInfo(report, index).series_id, '')}</code></span>,
                 label(feature.historical_availability), label(feature.feature_eligibility), label(feature.revision_exposure),
                 <Risk key={index} status={feature.actual_leakage_status} />])} /></details>}
-        </>}
-      </Section>
-      {!compactFailure && <>
-        <Section id="report-implications" title="Implications for Model Reliability">
-          {features.some(row => row.historical_availability === 'not_fully_available') &&
-            <p>Using the unavailable observations could introduce information that the model did not have at prediction time. Reconstruct those inputs at their original cutoffs before interpreting backtest performance.</p>}
-          {features.some(row => ['difference_detected', 'recorded_changes_detected'].includes(text(row.revision_exposure))) &&
-            <p>Using revised values can change the historical information available to the model and reduce reproducibility. Revision exposure does not establish actual use or predictive importance.</p>}
+      </Section>}
+        {hasImpact && <Section id="report-implications" title="03 — Implications for Your Model">
+          {impactMissing && <Notice tone="warning">{text(analytical.limitation, 'The requested model analysis was not delivered. Review the available temporal findings and execution details.')}</Notice>}
+          {modelImplications.map((row, index) => <div className="report-note" key={index}>
+            {shown(row.interpretation) && <p>{text(row.interpretation)}</p>}
+            <p><strong>Model hypothesis.</strong> {text(row.mechanism)}
+              {' '}{strings(row.evidence_ids).length > 0 && <EvidenceLinks ids={row.evidence_ids} registry={report.evidence_registry} />}</p>
+          </div>)}
+          {!modelImplications.length && analytical.status === 'rule_based_fallback' && implicationNotes.length > 0 && <p><strong>Rule-based interpretation</strong></p>}
+          {!modelImplications.length && implicationNotes.map((row, index) => <p key={index}>{text(row.text)}
+            {' '}<EvidenceLinks ids={strings(row.evidence_ids).slice(0, 2)} registry={report.evidence_registry} /></p>)}
           {hasComparison && <p>{evaluation.controlled_experiment_verified ? 'The matched comparison was verified for the reported controlled experiment.'
-            : 'The matched comparison describes differences between the supplied forecasts. Temporal leakage attribution requires independently verified controls.'}</p>}
+            : 'The matched differences describe the supplied forecasts. Attributing them to temporal leakage requires independently verified controls.'}</p>}
           {evaluation.evaluation_mode === 'predefined_experiment'
-            ? <p>These results describe the saved public-data experiment. They do not measure customer model performance.</p>
-            : !hasMetrics && !hasComparison && <p>Historical eligibility helps establish a valid evaluation setting. Customer-specific performance has not been measured in this report.</p>}
-          {hasMetrics && !hasComparison && evaluation.evaluation_mode !== 'predefined_experiment' && <p>The computed metrics summarize the supplied predictions and outcomes. Treat historical input eligibility as a separate finding.</p>}
-        </Section>
-        {hasActions && <Section id="report-remediation" title="Recommended Next Actions">
-          {report.remediation ? <Recommendations report={report} /> : corrections.length > 0 ? corrections.map(({ item, index }, position) =>
-            <article className="report-visual" key={position}><h4>Use a historically eligible observation</h4>
-              <p>{text(featureInfo(report, index).series_id)} · {day(item.recommended_observation_date ?? list(item.observation_dates)[0])}
-                {' · '}{unit(item.point_in_time_value ?? list(item.values)[0], item.units)} · Archived as of {day(item.cutoff)}</p>
-              <p>Check whether the earlier reference period is appropriate before using it in the model.</p>
-              <EvidenceLinks ids={[item.evidence_id]} registry={report.evidence_registry} />
-            </article>) : <><h4>Additional evidence required</h4>
-              <p>Retrieve the requested historical observation and the version available at the forecast cutoff before deciding whether to use the feature.</p></>}
-          {recommendations.some(item => item.validation_status === 'candidate_model_improvement') && <details><summary>Proposed validation roadmap</summary>
-            <ol className="report-bullets"><li>Reconstruct the historical inputs at the original cutoffs.</li><li>Supply comparable predictions and observed outcomes.</li>
-              <li>Evaluate the candidate changes using chronological validation.</li><li>Check the findings on an appropriate out-of-time sample.</li></ol>
-          </details>}
+            ? <p>These results apply to the saved public-data experiment. Customer-model performance remains unknown.</p>
+            : (modelImplications.length > 0 || implicationNotes.length > 0) && <p>{hasMetrics || hasComparison
+              ? 'The supplied predictions do not isolate the effect of the timing mismatch.'
+              : 'The effect on predictive performance and the direction or size of any metric change remain unknown.'}</p>}
         </Section>}
-        {dimensions.includes('availability') && <Section id="report-availability" title="Publication Lag Analysis"><FeatureResults report={report} role="availability" /></Section>}
-        {dimensions.includes('revision') && <Section id="report-revision" title="Data Revision Analysis"><FeatureResults report={report} role="revision" /></Section>}
-        {report.model_evaluation != null && <Section id="report-evaluation" title={planning ? 'Proposed Model Evaluation Plan' : 'Model Evaluation & Impact'}><Evaluation report={report} /></Section>}
-      </>}
-      <Section id="report-limitations" title="Validation & Limitations">
-        <KeyValues entries={[
-          ['Report integrity', 'Structured report received'],
-          ['Scope validation', config.validation_status === 'verified' ? 'Passed' : executionLabel(text(config.validation_status, 'Not recorded'))],
-          ['Investigation status', executionLabel(report.status)],
-          ['Historical evidence', dimensions.some(role => role !== 'model_impact') ? historicalVerified ? historicalScopeComplete ? 'Verified for examined results' : 'Partially verified' : 'Not verified' : 'Not requested'],
-        ]} />
-        <Bullets values={report.clarification} /><Bullets values={report.limitations} />
-      </Section>
-      {hasEvidence && <Section id="report-evidence" title="Supporting Evidence"><SupportingEvidence report={report} /></Section>}
-      <Section id="report-execution" title="Execution & Usage"><details open={compactFailure}><summary>Recorded routing and resource usage</summary><ExecutionDetails report={report} /></details></Section>
+        {hasActions && <Section id="report-remediation" title="04 — Data and Model Modification">
+          {actionMissing && <Notice tone="warning">{requested.model_modifications ?? requested.data_corrections}</Notice>}
+          {!report.decision_context && !report.remediation ? corrections.map(({ item, index }, position) =>
+            <OtherCorrection report={report} key={position} item={{ title: 'Use a historically eligible observation',
+              recommendation_category: 'observation_period_correction', supporting_evidence_ids: [item.evidence_id],
+              proposed_action: { series_id: featureInfo(report, index).series_id, observation_dates: [item.recommended_observation_date ?? list(item.observation_dates)[0]],
+                values: [item.point_in_time_value ?? list(item.values)[0]], units: item.units, as_of: item.cutoff } }} />)
+            : <Recommendations report={report} />}
+        </Section>}
+        {hasEvaluation && <Section id="report-evaluation" title={`05 — ${validationLabel}`}>
+          {evaluationMissing && <Notice tone="warning">{requested.evaluation_results ?? requested.evaluation_plan ?? 'A requested metric is unavailable.'}</Notice>}
+          {planning ? <ValidationPlan report={report} /> : report.model_evaluation != null && <Evaluation report={report} />}
+        </Section>}
+      <details id="report-technical" className="report-technical" open={compactFailure || undefined}>
+        <summary><strong>Technical Audit Details</strong></summary>
+        {!compactFailure && dimensions.includes('availability') && <Section id="report-availability" title="Publication Lag Analysis"><FeatureResults report={report} role="availability" /></Section>}
+        {!compactFailure && dimensions.includes('revision') && <Section id="report-revision" title="Data Revision Analysis"><FeatureResults report={report} role="revision" /></Section>}
+        {planning && <Section id="report-metric-requirements" title="Metric Readiness and Validation Requirements"><Evaluation report={report} /></Section>}
+        {(recommendations.length > 0 || records(context.corrections).length > 5) && <Section id="report-action-details" title="Recommendation Details"><RecommendationDetails report={report} /></Section>}
+        <Section id="report-limitations" title="Validation & Limitations">
+          <KeyValues entries={[
+            ['Scope validation', config.validation_status === 'verified' ? 'Passed' : executionLabel(text(config.validation_status, 'Not recorded'))],
+            ...(temporal && !compactFailure ? [['Historical evidence', historicalVerified ? historicalScopeComplete ?
+              'Verified for examined results' : 'Partially verified' : 'Not verified']] as [string, ReactNode][] : []),
+          ]} />
+          <Bullets values={report.clarification} /><Bullets values={report.limitations} />
+        </Section>
+        {hasEvidence && <Section id="report-evidence" title="Supporting Evidence"><SupportingEvidence report={report} /></Section>}
+        <Section id="report-execution" title="Execution & Usage"><details open={compactFailure}><summary>Recorded routing and resource usage</summary><ExecutionDetails report={report} /></details></Section>
+      </details>
     </div>
   </article>
 }

@@ -1,8 +1,9 @@
 import { ArrowLeft, ArrowRight, ChevronDown, ClipboardCheck, Layers3, ShieldCheck, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router'
 import { workspaceClient } from '../api/client'
 import { useAuditRun } from '../lib/useAuditRun'
+import { InvestigationAccess } from '../components/InvestigationAccess'
 import { AuditData } from '../components/AuditData'
 import { observationLabel } from '../components/ObservationField'
 import { InvestigationFailure, ResearchReport } from '../components/ResearchReport'
@@ -13,7 +14,8 @@ import type { AuditDraft, AuditMode, AuditStage } from '../lib/auditDraft'
 import { formatDate } from '../lib/dates'
 import { useAuditDraft } from '../lib/useAuditDraft'
 import { Conversation } from './Conversation'
-import type { ConversationDraft } from './Conversation'
+import { resumable } from '../lib/useInvestigations'
+import type { useInvestigations } from '../lib/useInvestigations'
 import { ModelEvaluation, ModelFields } from './ModelEvaluation'
 
 const modeIcons = { full: ShieldCheck, feature: Layers3, evaluation: SlidersHorizontal }
@@ -137,28 +139,44 @@ function Review({ mode, draft, go, lifecycle, online }: {
   </div>
 }
 
-export function Audit() {
-  const [params] = useSearchParams()
-  const [conversation, setConversation] = useState<ConversationDraft>({ message: '', entries: [] })
-  const lifecycle = useAuditRun(true)
-  const manual = params.has('mode') || params.has('stage') || params.has('feature')
-  return manual ? <ManualAudit /> : <Conversation draft={conversation} change={setConversation} lifecycle={lifecycle} />
+type InvestigationContext = {
+  investigations: ReturnType<typeof useInvestigations>
+  newInvestigation: () => void
+  create: (message: string) => void
 }
 
-function ManualAudit() {
+export function Audit() {
+  const [params] = useSearchParams()
+  const location = useLocation()
+  const context = useOutletContext<InvestigationContext>()
+  const { selected, current } = context.investigations
+  const manual = params.has('mode') || params.has('stage') || params.has('feature') ||
+    (current?.kind === 'manual' && resumable(current) && !location.state?.conversationView)
+  return manual ? <ManualAudit key={selected} {...context} /> : <ConversationalAudit key={selected} {...context} />
+}
+
+function ConversationalAudit({ investigations, newInvestigation, create }: InvestigationContext) {
+  const lifecycle = useAuditRun(investigations, 'conversation')
+  return <Conversation draft={investigations.conversation}
+    change={(draft, id = investigations.selected) => investigations.rememberConversation(id, draft)}
+    lifecycle={lifecycle} newInvestigation={newInvestigation} create={create} />
+}
+
+function ManualAudit({ investigations, newInvestigation }: InvestigationContext) {
   const [draft, setDraft] = useAuditDraft()
-  const lifecycle = useAuditRun()
+  const [params, setParams] = useSearchParams()
+  const mode = params.has('mode') ? getAuditMode(params.get('mode')) : investigations.current?.mode ?? 'full'
+  const lifecycle = useAuditRun(investigations, 'manual', mode)
+  const unavailable = lifecycle.inaccessible || (lifecycle.reportUnavailable ? 'unavailable' : null)
   const [online, setOnline] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     workspaceClient.health(controller.signal).then(result => setOnline(result.status === 'operational')).catch(() => {})
     return () => controller.abort()
   }, [])
-  const [params, setParams] = useSearchParams()
   const heading = useRef<HTMLHeadingElement>(null)
-  const mode = getAuditMode(params.get('mode'))
   const stages = getAuditStages(mode)
-  const requested = params.get('stage')
+  const requested = params.get('stage') ?? (investigations.current?.kind === 'manual' && investigations.current.runId ? 'review' : null)
   const stage = stages.find(item => item === requested) ?? stages[0]
   const position = stages.indexOf(stage)
   const update = useCallback((value: Partial<AuditDraft> | ((current: AuditDraft) => Partial<AuditDraft>)) =>
@@ -172,7 +190,8 @@ function ManualAudit() {
     <PageHeader title="Model Risk Audit" action={<Status value={online ? "api_connected" : "unavailable"} />}>
       Investigate model risks arising from temporal data leakage or evaluate supplied predictions on a defined sample.
     </PageHeader>
-    <div className="button-row"><Link to="/audit" className="text-link"><ArrowLeft size={15} aria-hidden />Back to conversation</Link></div>
+    <div className="button-row"><Link to="/audit" state={{ conversationView: true }} className="text-link"><ArrowLeft size={15} aria-hidden />Back to conversation</Link></div>
+    {unavailable ? <InvestigationAccess state={unavailable} startNew={newInvestigation} /> : <>
     <section aria-labelledby="mode-heading">
       <h2 id="mode-heading" className="config-heading">Investigation mode</h2>
       <div className="model-entry-grid">{auditModes.map(option => {
@@ -214,5 +233,6 @@ function ManualAudit() {
         {position > 0 && <Button variant="secondary" onClick={() => go(stages[position - 1])}><ArrowLeft size={15} aria-hidden />{auditStages[stages[position - 1]]}</Button>}
       </div>
     </section>
+    </>}
   </div>
 }

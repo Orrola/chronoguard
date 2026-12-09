@@ -1,24 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ApiError, subscribeAudit, workspaceClient } from '../api/client'
 import type { AuditProgress, AuditRequest, AuditRun, ConversationRequest, InvestigationReport } from '../api/contracts'
+import type { AuditMode } from './auditDraft'
+import { running } from './useInvestigations'
+import type { InvestigationKind, useInvestigations } from './useInvestigations'
 
-const manualKey = 'chronoguard.active-run'
-const active = (run: AuditRun | null) => !!run && ['accepted', 'running'].includes(run.status)
-
-export function useAuditRun(conversation = false) {
-  const storageKey = conversation ? 'chronoguard.conversation-run' : manualKey
-  const [runId, setRunId] = useState(() => sessionStorage.getItem(storageKey) ?? '')
+export function useAuditRun(history: ReturnType<typeof useInvestigations>, kind: InvestigationKind, mode?: AuditMode) {
+  const { selected, observe } = history
+  const entry = history.current?.kind === kind ? history.current : undefined
+  const runId = entry?.runId
   const [run, setRun] = useState<AuditRun | null>(null)
   const [events, setEvents] = useState<AuditProgress[]>([])
   const [report, setReport] = useState<InvestigationReport | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
   const [connection, setConnection] = useState<'connecting' | 'connected' | 'reconnecting' | 'closed'>('connecting')
-  const [submitting, setSubmitting] = useState(false)
-  const submission = useRef(false)
-  const lastRequest = useRef<{ payload: string; key: string } | null>(null)
+  const inaccessible = entry?.status === 'expired' || entry?.status === 'session_lost' ? entry.status : null
 
   useEffect(() => {
-    if (!runId) return
+    if (!runId || inaccessible) return
+    const id = runId
     const controller = new AbortController()
     let cursor = 0
     let terminal = false
@@ -27,12 +27,13 @@ export function useAuditRun(conversation = false) {
       if (terminal || statusRequest) return
       statusRequest = true
       try {
-        const result = await workspaceClient.run(runId, controller.signal)
+        const result = await workspaceClient.run(id, controller.signal)
         if (controller.signal.aborted) return
         setRun(result)
+        observe(selected, id, result)
         setError(null)
-        if (!active(result)) {
-          const retrieved = result.report_available ? await workspaceClient.report(runId, controller.signal) : null
+        if (!running(result.status)) {
+          const retrieved = result.report_available ? await workspaceClient.report(id, controller.signal) : null
           if (controller.signal.aborted) return
           setReport(retrieved)
           terminal = true
@@ -45,10 +46,13 @@ export function useAuditRun(conversation = false) {
         setError(detail)
         if (detail.status === 404 || detail.status === 401) {
           terminal = true
+          observe(selected, id, detail.status === 404 ? 'expired' : 'session_lost')
           close()
           setConnection('closed')
-          sessionStorage.removeItem(storageKey)
-          setRunId('')
+        } else if (detail.status === 409) {
+          terminal = true
+          setConnection('closed')
+          close()
         }
       } finally {
         statusRequest = false
@@ -67,49 +71,34 @@ export function useAuditRun(conversation = false) {
     void refresh()
     const timer = setInterval(() => { void refresh() }, 2500)
     return () => { controller.abort(); close(); clearInterval(timer) }
-  }, [runId, storageKey])
+  }, [runId, selected, inaccessible, observe])
 
   async function submit(body: AuditRequest | ConversationRequest) {
-    if (submission.current || active(run) || (runId && !run)) return
-    submission.current = true
-    setSubmitting(true)
+    if (inaccessible || running(entry?.status) || (runId && !run)) return
+    const pending = history.beginSubmission(selected, kind, body)
+    if (!pending) return
     setError(null)
-    const payload = JSON.stringify(body)
-    const previous = lastRequest.current
-    const key = previous?.payload === payload ? previous.key : crypto.randomUUID()
-    lastRequest.current = { payload, key }
     try {
       await workspaceClient.session()
-      const accepted = await ('message' in body ? workspaceClient.converse(body, key) : workspaceClient.start(body, key))
-      if (accepted.run_id !== runId) {
-        setReport(null)
-        setEvents([])
-        setConnection('connecting')
-      }
+      const accepted = await ('message' in body ? workspaceClient.converse(body, pending) : workspaceClient.start(body, pending))
       setRun(accepted)
-      sessionStorage.setItem(storageKey, accepted.run_id)
-      setRunId(accepted.run_id)
-      lastRequest.current = null
-      return accepted
+      setReport(null)
+      setEvents([])
+      setConnection('connecting')
+      const investigationId = history.accept(selected, accepted, body, kind, mode)
+      history.endSubmission(true)
+      return { ...accepted, investigationId }
     } catch (failure) {
-      setError(failure instanceof ApiError ? failure : new ApiError(0, 'submission_failed', 'Could not submit the investigation.'))
-    } finally {
-      submission.current = false
-      setSubmitting(false)
+      const detail = failure instanceof ApiError ? failure : new ApiError(0, 'submission_failed', 'Could not submit the investigation.')
+      setError(detail)
+      history.endSubmission(false)
     }
   }
 
-  function clear() {
-    if (submission.current || active(run)) return
-    sessionStorage.removeItem(storageKey)
-    lastRequest.current = null
-    setRunId('')
-    setRun(null)
-    setEvents([])
-    setReport(null)
-    setError(null)
-    setConnection('closed')
-  }
-
-  return { clear, run, events, report, connection, error, submit, busy: submitting || active(run) || Boolean(runId && !run) }
+  const visibleRun = run?.run_id === runId ? run : null
+  return { run: visibleRun, events, report: visibleRun ? report : null, connection, error, submit, inaccessible,
+    reportUnavailable: visibleRun && ['completed', 'partial', 'clarification_required'].includes(visibleRun.status) &&
+      (!visibleRun.report_available || error?.status === 409),
+    busy: history.sending || !inaccessible && (running(entry?.status) || Boolean(runId && !visibleRun) ||
+      Boolean(visibleRun?.report_available && !report && error?.status !== 409)) }
 }

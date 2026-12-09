@@ -56,7 +56,8 @@ export function ExecutionPreview({ dimensions, events = [], run, connection, rep
         <ArrowDown size={15} aria-hidden />
       </> : null}
       {view.requested.has('model_impact') && <>{node('model_impact')}<ArrowDown size={15} aria-hidden /></>}
-      <div className="execution-note">Final Report · {run.report_available ? 'Available' : run.status === 'failed' ? 'Unavailable' : 'Pending'}</div>
+      <div className="execution-note">Final Report · {view.finalAvailable ? 'Available' : run.status === 'clarification_required'
+        ? 'Not yet available' : run.status === 'failed' ? 'Unavailable' : 'Pending'}</div>
     </div>
     <div className="execution-cards" aria-label="Agent activity">{(Object.keys(agents) as AgentRole[]).map(role => {
       const agent = agents[role], observed = view.roster[role]

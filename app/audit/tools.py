@@ -254,14 +254,16 @@ class AuditTools:
         candidates = [row for row in as_of.observations if not row.is_missing and row.observation_date <= self.request.forecast_cutoff
                       and row.realtime_start <= self.request.forecast_cutoff <= row.realtime_end
                       and as_of.availability_on(row.observation_date) == Availability.AVAILABLE] if as_of else []
-        if as_of and as_of.retrieval.requested_as_of != self.request.forecast_cutoff:
+        correct_vintage = as_of is not None and as_of.retrieval.requested_as_of == self.request.forecast_cutoff
+        if not correct_vintage:
             candidates = []
         eligible = [row.observation_date for row in candidates]
         details = {"eligible_native_observations": eligible[-12:][::-1], "lookback_days": 366,
                    "queried_observation_start": start, "queried_observation_end": end,
                    "status": record.details.get("status"), "scope": "Individual native-frequency observations.",
                    "alternative_status": ("verified" if eligible else
-                                          record.details.get("status") if as_of is None else "no_verified_alternative"),
+                                          "no_verified_alternative" if correct_vintage else
+                                          record.details.get("status") or "unverified_vintage"),
                    "requested_as_of": self.request.forecast_cutoff}
         derived = self._evidence(index, "earlier_eligibility_check", record.source, observation_dates=tuple(eligible),
                                  observed_values=tuple(row.value for row in candidates),

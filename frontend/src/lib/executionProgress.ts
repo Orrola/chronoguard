@@ -8,13 +8,13 @@ export const agents = {
 } satisfies Record<AgentRole, { title: string; specialty: string; description: string }>
 
 type AgentState = 'Pending' | 'Scope pending' | 'Running' | 'Completed' | 'Not requested' | 'Failed' | 'Retrying' | 'Interrupted' | 'Insufficient evidence'
-type PhaseState = 'Pending' | 'Running' | 'Completed' | 'Not required' | 'Failed' | 'Interrupted' | 'Unknown'
+type PhaseState = 'Pending' | 'Running' | 'Completed' | 'Awaiting clarification' | 'Failed' | 'Interrupted' | 'Unknown'
 const roles = Object.keys(agents) as AgentRole[]
 const terminal = ['completed', 'partial', 'failed', 'clarification_required']
 const statusLabels: Record<string, string> = {
   completed: 'Completed', partial: 'Partially completed', partially_completed: 'Partially completed',
   accepted: 'Accepted', running: 'Running', failed: 'Failed', execution_failed: 'Failed',
-  clarification_required: 'Clarification required', insufficient_evidence: 'Insufficient evidence',
+  clarification_required: 'Awaiting clarification', insufficient_evidence: 'Insufficient evidence',
   budget_exhausted: 'Budget exhausted', deadline_exceeded: 'Deadline exceeded', model_error: 'Provider error',
 }
 export const executionLabel = (key: string) => statusLabels[key] ?? key.replaceAll('_', ' ')
@@ -47,7 +47,7 @@ export function describeEvent(event: AuditProgress) {
     investigation_reused: 'Reused evidence already verified within this investigation.',
     historical_progress: 'Recorded another historical schedule checkpoint.',
     run_finished: 'Investigation execution ended.',
-    report_available: 'The structured report is available.',
+    report_available: event.status === 'clarification_required' ? 'A clarification question is available.' : 'The structured report is available.',
     run_failed: 'The investigation ended without a report.',
   }
   return messages[event.event] ?? 'Recorded an execution event.'
@@ -58,8 +58,9 @@ export function executionProgress(events: AuditProgress[], run: AuditRun, planne
   const requested = new Set<AgentRole>(['lead', ...(scope ?? planned), ...events.flatMap(event =>
     event.event === 'specialists_dispatched' ? event.roles ?? [] : [])])
   const ended = terminal.includes(run.status)
+  const clarifying = run.status === 'clarification_required'
   const roster = Object.fromEntries(roles.map(role => [role, {
-    state: (requested.has(role) ? 'Pending' : !scope && !planned.length && !ended ? 'Scope pending' : 'Not requested') as AgentState,
+    state: (requested.has(role) ? 'Pending' : !scope && !planned.length && (!ended || clarifying) ? 'Scope pending' : 'Not requested') as AgentState,
     latest: '', calls: 0, evidence: new Set<string>(), seconds: undefined as number | undefined,
   }])) as Record<AgentRole, { state: AgentState; latest: string; calls: number; evidence: Set<string>; seconds?: number }>
   const timestamps = new Map<string, string>()
@@ -101,15 +102,17 @@ export function executionProgress(events: AuditProgress[], run: AuditRun, planne
   const working = roles.slice(1).some(role => ['Running', 'Retrying', 'Pending'].includes(roster[role].state) && requested.has(role))
   const failed = roles.slice(1).some(role => ['Interrupted', 'Failed'].includes(roster[role].state))
   const resolved = events.some(event => event.event === 'tool_completed' && ['resolve_research_scope', 'set_scope'].includes(event.tool ?? '') && event.status === 'completed')
-  const uncertain: PhaseState = ended ? (run.status === 'clarification_required' ? 'Not required' : 'Unknown') : 'Pending'
+  const uncertain: PhaseState = ended && !clarifying ? 'Unknown' : 'Pending'
+  const finalAvailable = !clarifying && (saw('report_available') || run.report_available)
   const phases: [string, PhaseState][] = [
-    ['Understand Request', scoped || resolved ? 'Completed' : saw('run_started') ? ended ? 'Unknown' : disconnected ? 'Interrupted' : 'Running' : uncertain],
-    ['Validate Scope', scoped ? 'Completed' : ended && run.status === 'clarification_required' ? 'Interrupted' : resolved && !ended ? 'Running' : uncertain],
+    ['Understand Request', scoped || resolved || clarifying && planned.length > 0 ? 'Completed'
+      : saw('run_started') ? ended ? 'Unknown' : disconnected ? 'Interrupted' : 'Running' : uncertain],
+    ['Validate Scope', clarifying ? 'Awaiting clarification' : scoped ? 'Completed' : resolved && !ended ? 'Running' : uncertain],
     ['Investigate Risks', dispatched ? working && !ended ? disconnected ? 'Interrupted' : 'Running' : failed ? 'Interrupted' : review ? 'Completed' : 'Unknown' : uncertain],
     ['Review Evidence', review ? ended ? 'Completed' : working ? 'Running' : 'Completed' : uncertain],
-    ['Generate Report', saw('report_available') || run.report_available ? 'Completed' : saw('run_failed') ? 'Failed' : uncertain],
+    ['Generate Report', finalAvailable ? 'Completed' : saw('run_failed') ? 'Failed' : uncertain],
   ]
   return { roster, evidence, phases, requested, parallel: events.some(event => event.event === 'specialists_dispatched'
     && event.parallel_requested && event.roles?.includes('availability') && event.roles?.includes('revision')),
-    review, completed: roles.slice(1).filter(role => roster[role].state === 'Completed').length }
+    review, finalAvailable, completed: roles.slice(1).filter(role => roster[role].state === 'Completed').length }
 }

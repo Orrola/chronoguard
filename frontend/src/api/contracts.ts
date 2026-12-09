@@ -33,6 +33,7 @@ export interface ConversationScope extends Partial<Omit<AuditRequest, 'features'
 export interface ConversationResult {
   configuration: ConversationScope
   defaults: string[]
+  model_inferences?: Record<string, string>
   turn: number
   question: { field: string; text: string } | null
   can_continue: boolean
@@ -107,7 +108,10 @@ export type ProgressEvent = { at: string } & (
 
 export interface InvestigationReport {
   objective?: string[]
-  execution_issue?: 'provider_timeout' | 'data_retrieval' | 'insufficient_evidence' | 'scope_validation'
+  execution_issue?: 'provider_timeout' | 'data_retrieval' | 'insufficient_evidence' | 'scope_validation' |
+    'investigation_deadline' | 'max_tokens' | 'invalid_structured_output' | 'evidence_reference' |
+    'validation_failure' | 'provider_error' | 'round_or_tool_budget' | 'tool_budget'
+  execution_issue_role?: 'model_impact'
   run_id: string
   status: string
   configuration: { dimensions: Dimension[]; validation_status?: string; feature_inputs?: unknown[] }
@@ -136,6 +140,9 @@ export interface InvestigationReport {
   conversation?: ConversationResult
   model_evaluation?: unknown
   remediation?: unknown
+  decision_context?: unknown
+  task_contract?: { unresolved?: Record<string, string>; delivered?: Record<string, string>; specialist_coverage?: Record<string, string> }
+  model_analysis?: unknown
 }
 
 export type MetricKey = 'rmse' | 'mae' | 'mse' | 'r_squared'

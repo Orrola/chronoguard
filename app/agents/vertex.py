@@ -30,7 +30,10 @@ def _provider_error(error) -> ModelError:
         reasons = {401: "Authentication rejected", 403: "Permission or service access denied",
                    404: "Publisher model or endpoint unavailable", 429: "Quota or capacity exhausted"}
         reason = reasons.get(code, "Request rejected by the provider")
-        return ModelError(f"Vertex AI HTTP {code}{f' {status}' if status else ''}. {reason}.", retryable=code in (502, 503, 504))
+        return ModelError(f"Vertex AI HTTP {code}{f' {status}' if status else ''}. {reason}.", retryable=code in (502, 503, 504),
+                          category="provider_timeout" if code == 504 or status == "DEADLINE_EXCEEDED" else "provider_error")
+    if isinstance(error, TimeoutError) or type(error).__name__ in ("ReadTimeout", "ConnectTimeout", "WriteTimeout", "PoolTimeout"):
+        return ModelError("Vertex AI request timed out.", category="provider_timeout")
     return ModelError(f"Vertex AI request failed ({type(error).__name__}).")
 
 
@@ -92,7 +95,7 @@ class _VertexSession:
         if self.deadline is not None:
             remaining_ms = int((self.deadline - monotonic()) * 1000)
             if remaining_ms <= 0:
-                raise ModelError("The investigation deadline elapsed before the Vertex AI call.")
+                raise ModelError("The investigation deadline elapsed before the Vertex AI call.", category="investigation_deadline")
             config = config.model_copy(update={"http_options": types.HttpOptions(
                 timeout=min(30000, remaining_ms), retry_options=types.HttpRetryOptions(attempts=1))})
         try:

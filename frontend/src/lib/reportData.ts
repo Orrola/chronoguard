@@ -43,3 +43,11 @@ export function reportMetrics(evaluation: Row): Row[] {
     records(object(result).metrics).map(row => ({ ...row, variant })))
   return [...metrics, ...byVariant]
 }
+
+export function revealReportTarget(id: string) {
+  let element = document.getElementById(id)
+  while (element) {
+    if (element instanceof HTMLDetailsElement) element.open = true
+    element = element.parentElement?.closest('details') ?? null
+  }
+}

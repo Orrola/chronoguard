@@ -3,5 +3,5 @@ import { useOutletContext } from 'react-router'
 import type { AuditDraft } from './auditDraft'
 
 export function useAuditDraft() {
-  return useOutletContext<[AuditDraft, Dispatch<SetStateAction<AuditDraft>>]>()
+  return useOutletContext<{ draft: [AuditDraft, Dispatch<SetStateAction<AuditDraft>>] }>().draft
 }

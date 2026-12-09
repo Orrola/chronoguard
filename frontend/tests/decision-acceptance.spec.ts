@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
@@ -51,7 +51,7 @@ function fixtureReport(overrides: Partial<InvestigationReport>): InvestigationRe
 }
 
 async function replay(page: Page, report: InvestigationReport | null, events: AuditProgress[], status: string, retry?: (payload: unknown) => void) {
-  await page.addInitScript(id => sessionStorage.setItem('chronoguard.conversation-run', id), runId)
+  await page.addInitScript(id => sessionStorage.setItem('chronoguard.conversation-run', id), report?.run_id ?? runId)
   await page.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname
     if (path.endsWith('/session')) return route.fulfill({ json: { status: 'ready' } })
@@ -107,6 +107,7 @@ test('replays historical coverage and standalone model evaluation without FRED r
     } } }, rows: [{ schedule: { series_id: GDP, observation_date: '2024-01-01', forecast_cutoff: '2024-03-31' },
       availability: 'not_yet_available', first_recorded_release: '2024-04-25', publication_lag_days: 25, risk: { status: 'POTENTIAL_RISK' } }] }] })
   await replay(page, report, [{ event: 'report_available', at: time, status: 'completed' }], 'completed')
+  await page.locator('#report-technical > summary').click()
   await expect(page.getByRole('meter')).toHaveAttribute('value', '3')
   await expect(page.getByRole('table', { name: 'Historical publication results by cutoff' })).toBeVisible()
   await shot(page, '09-historical-schedule-replay', '#report-availability')
@@ -171,13 +172,166 @@ test('replays observed parallel routing and the integrated recommendation layout
   const actions = page.locator('#report-remediation')
   await expect(actions.getByRole('heading', { name: 'Verified data correction' })).toBeVisible()
   await expect(actions.getByRole('heading', { name: 'Candidate model improvement' })).toBeVisible()
-  await expect(actions.getByText('Current Input', { exact: true })).toBeVisible()
+  await expect(actions.getByText('Original input.', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Proposed Model Evaluation Plan' })).toBeVisible()
   await shot(page, '07-integrated-report-replay')
   await shot(page, '08-recommended-actions-replay', '#report-remediation')
   await actions.getByRole('link', { name: 'fixture-1', exact: true }).first().click()
   await expect(page.locator('#evidence-fixture-1')).toHaveAttribute('open', '')
   await expect(page.getByRole('button', { name: 'Download feature CSV' })).toBeVisible()
+})
+
+test('shows evidence-backed priorities and four model comparisons before technical details', async ({ page }) => {
+  const replayPath = process.env.CHRONOGUARD_CONTEXTUAL_REPORT_REPLAY
+  const first = { title: 'Real GDP growth', series_id: GDP, period: '2024 Q1', observation_date: '2024-01-01',
+    cutoff: '2024-03-31', first_recorded_release: '2024-04-25', evidence_ids: ['gdp'], revision_unquantifiable: true }
+  const second = { title: 'Consumer Price Index (CPI)', series_id: 'CPIAUCSL', period: 'March 2024', observation_date: '2024-03-01',
+    cutoff: '2024-03-31', first_recorded_release: '2024-04-10', evidence_ids: ['cpi'], revision_unquantifiable: true }
+  const scenarios = ['Original XGBoost Regressor benchmark', 'Point-in-time-corrected XGBoost Regressor',
+    'Corrected XGBoost Regressor without Real GDP growth', 'Corrected XGBoost Regressor without Consumer Price Index (CPI)']
+  const fixture = { report: fixtureReport({
+    resolved_indicators: [{ feature_index: 0, title: 'Real GDP growth' }, { feature_index: 1, title: 'Consumer Price Index (CPI)' }],
+    configuration: { dimensions: ['availability', 'revision', 'model_impact'], validation_status: 'verified' },
+    evidence_ids: ['gdp', 'cpi'],
+    evidence_registry: { gdp: { series_id: GDP, query_mode: 'availability_check' }, cpi: { series_id: 'CPIAUCSL', query_mode: 'availability_check' } },
+    model_evaluation: { status: 'evaluation_planned', metrics: [] },
+    model_analysis: { status: 'validated_contextual_analysis', implications: [{ interpretation: 'At the original cutoff, growth and price releases belonged to a later information set.',
+      mechanism: 'XGBoost tree splits could use those releases to exploit growth and price interactions that would be unavailable in production, making RMSE and MAE misleading.',
+      evidence_ids: ['gdp', 'cpi'] }], interventions: [{ title: 'Feature ablation',
+      rationale: 'Test whether either macro input improves next-quarter Treasury yield forecasts after its timing is corrected.',
+      mechanism: 'Removing one input could reveal sensitivity to splits involving growth or the price level.',
+      tradeoffs: 'Removing a feature also removes plausible predictive information.', validation: 'Compare matched chronological predictions.',
+      additional_inputs: 'Provide both sets of predictions and realized Treasury yields.', evidence_ids: ['gdp', 'cpi'] }],
+      validation_focus: 'Keep the tree training setup fixed while comparing point-in-time features.' },
+    remediation: { recommendations: [
+      { recommendation_id: 'r1', recommendation_category: 'feature_ablation', validation_status: 'candidate_model_improvement', supporting_evidence_ids: ['gdp'] },
+      { recommendation_id: 'r2', title: 'Test bounded tree complexity', validation_status: 'candidate_model_improvement', supporting_evidence_ids: ['cpi'] },
+    ] },
+    decision_context: {
+      temporal_findings: [first, second],
+      implications: [{ text: 'XGBoost tree splits could use later releases and distort RMSE and MAE for next-quarter Treasury yield.', evidence_ids: ['gdp'] }],
+      corrections: [{ ...first, alternative_period: '2023 Q4', alternative_date: '2023-10-01', value: '3.4', units: 'Percent Change from Preceding Period', alternative_evidence_id: 'gdp' },
+        { ...second, alternative_period: 'February 2024', alternative_date: '2024-02-01', value: '311.054', units: 'Index 1982-1984=100', alternative_evidence_id: 'cpi' }],
+      priorities: [{ recommendation_id: 'r1', priority: 'evaluate_predictive_contribution' }],
+      validation_plan: { scenarios: scenarios.map(title => ({ title, design: 'Hold the forecast dates and outcomes fixed.' })),
+        target: 'next-quarter Treasury yield', metrics: ['RMSE', 'MAE'], alignment: 'Match forecast dates and outcomes.',
+        chronology: 'Use chronological folds.', required_inputs: 'Predictions and outcomes keyed to the same forecast identity.' },
+    },
+  }), events: [
+    { event: 'scope_validated', at: time, dimensions: ['availability', 'revision', 'model_impact'] },
+    { event: 'specialists_dispatched', at: time, roles: ['availability', 'revision'], parallel_requested: true },
+    { event: 'specialist_started', at: time, role: 'availability' },
+    { event: 'specialist_started', at: time, role: 'revision' },
+    { event: 'specialist_finished', at: time, role: 'availability', status: 'completed' },
+    { event: 'specialist_finished', at: time, role: 'revision', status: 'completed' },
+    { event: 'lead_review', at: time, roles: ['availability', 'revision'] },
+    { event: 'specialists_dispatched', at: time, roles: ['model_impact'] },
+    { event: 'specialist_started', at: time, role: 'model_impact' },
+    { event: 'specialist_finished', at: time, role: 'model_impact', status: 'completed' },
+    { event: 'report_available', at: time },
+  ] }
+  const { report, events }: { report: InvestigationReport; events: AuditProgress[] } = replayPath
+    ? JSON.parse(await readFile(replayPath, 'utf8')) : fixture
+  let submissions = 0
+  await replay(page, report, events, 'completed', () => submissions++)
+  await expect(page.locator('#report-summary')).toContainText('Executive Findings')
+  const diagnosis = page.locator('#report-temporal')
+  await expect(diagnosis).toContainText('2024 Q1')
+  await expect(diagnosis).toContainText('March 2024')
+  await expect(diagnosis).toContainText('Revision exposure could not be quantified')
+  await expect(page.locator('#report-implications')).toContainText('Model hypothesis')
+  await expect(page.locator('#report-implications')).toContainText(/tree|split/i)
+  const actions = page.locator('#report-remediation')
+  await expect(actions).toContainText('2023 Q4')
+  await expect(actions).toContainText('311.054')
+  await expect(actions).toContainText('adds lag')
+  await expect(actions).toContainText('Trade-off')
+  await expect(actions).not.toContainText('Test bounded tree complexity')
+  const evaluation = page.locator('#report-evaluation')
+  await expect(evaluation.locator('ol > li')).toHaveCount(4)
+  await expect(evaluation).toContainText('No customer model was trained or scored.')
+  await expect(evaluation).toContainText('RMSE')
+  await expect(evaluation).toContainText('MAE')
+  await expect(page.getByRole('table', { name: 'Evaluation metrics', exact: true })).toHaveCount(0)
+  await expect(page.locator('#report-technical')).not.toHaveAttribute('open', '')
+
+  const outputPath = process.env.CHRONOGUARD_CONTEXTUAL_SCREENSHOTS
+  if (outputPath) {
+    await mkdir(outputPath, { recursive: true })
+    await page.evaluate(() => document.fonts.ready)
+    await page.screenshot({ path: join(outputPath, 'contextual-report-split.png'), fullPage: true, animations: 'disabled' })
+    const execution = page.locator('details').filter({ has: page.getByText('Observed execution', { exact: true }) }).first()
+    await execution.locator('summary').first().click()
+    await execution.screenshot({ path: join(outputPath, 'contextual-execution.png'), animations: 'disabled' })
+    await execution.locator('summary').first().click()
+  }
+  const proof = diagnosis.locator('.evidence-links a').first()
+  const anchor = await proof.getAttribute('href')
+  expect(anchor).toMatch(/^#evidence-/)
+  await proof.click()
+  await expect(page.locator('#report-technical')).toHaveAttribute('open', '')
+  await expect(page.locator(anchor!)).toHaveAttribute('open', '')
+  await page.getByRole('button', { name: 'Expand report' }).click()
+  await expect(page.getByRole('button', { name: 'Return to split view' })).toBeVisible()
+  if (outputPath) {
+    await page.locator('.conversation-expanded .research-report')
+      .screenshot({ path: join(outputPath, 'contextual-report-expanded.png'), animations: 'disabled' })
+  }
+  await page.getByRole('button', { name: 'Return to split view' }).click()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
+  if (outputPath) {
+    await page.locator('#report-preview').scrollIntoViewIfNeeded()
+    await page.screenshot({ path: join(outputPath, 'contextual-report-mobile.png'), animations: 'disabled' })
+  }
+  expect(submissions).toBe(0)
+})
+
+test('keeps the requested model sections visible when contextual work is incomplete', async ({ page }) => {
+  const partialReplay = process.env.CHRONOGUARD_PARTIAL_REPLAY
+  const replayed: { report: InvestigationReport; events: AuditProgress[] } | undefined = partialReplay
+    ? JSON.parse(await readFile(partialReplay, 'utf8')) : undefined
+  const report = replayed?.report ?? fixtureReport({ status: 'partially_completed',
+    configuration: { dimensions: ['availability', 'model_impact'], validation_status: 'verified' },
+    model_evaluation: { status: 'evaluation_not_completed', metrics: [] },
+    task_contract: { unresolved: { model_reasoning: 'Contextual reasoning did not pass validation.',
+      model_modifications: 'Model recommendations were not delivered.', evaluation_plan: 'The requested evaluation plan is unavailable.' } },
+  })
+  await replay(page, report, [...(replayed?.events ?? []), { event: 'report_available', at: time }], 'partial')
+  await expect(page.getByTestId('live-report').getByText('Partially completed', { exact: true })).toBeVisible()
+  if (replayed) {
+    await expect(page.locator('#report-implications')).toContainText('did not pass validation')
+    await expect(page.locator('#report-temporal')).toContainText('Revision exposure could not be quantified')
+    await expect(page.locator('#report-evaluation')).toContainText('No customer model was trained or scored.')
+    await page.getByRole('button', { name: 'Expand report' }).click()
+    await shot(page, 'live-xgboost-partial-report', '.conversation-expanded .research-report')
+    await page.getByRole('button', { name: 'Return to split view' }).click()
+    const execution = page.locator('details').filter({ has: page.getByText('Observed execution', { exact: true }) }).first()
+    await execution.locator('summary').first().click()
+    if (screenshots) await execution.screenshot({ path: join(screenshots, 'live-xgboost-execution.png'), animations: 'disabled' })
+  } else {
+    await expect(page.locator('#report-implications')).toContainText('requested model analysis was not delivered')
+    await expect(page.locator('#report-remediation')).toContainText('Model recommendations were not delivered.')
+    await expect(page.locator('#report-evaluation')).toContainText('The requested evaluation plan is unavailable.')
+  }
+})
+
+test('shows a verified feature-only alternative in the primary report', async ({ page }) => {
+  const observation = { title: 'Consumer Price Index (CPI)', series_id: 'CPIAUCSL', period: 'March 2024',
+    observation_date: '2024-03-01', cutoff: '2024-03-31', evidence_ids: ['cpi'] }
+  const report = fixtureReport({ forecast_cutoff: '2024-03-31', evidence_ids: ['cpi'],
+    evidence_registry: { cpi: { series_id: 'CPIAUCSL', query_mode: 'earlier_eligibility_check' } },
+    decision_context: { temporal_findings: [observation], corrections: [{ ...observation, alternative_period: 'February 2024',
+      alternative_date: '2024-02-01', value: '102', units: 'Index', alternative_evidence_id: 'cpi' }],
+    alternative_checks: [{ ...observation, status: 'verified', search_evidence_ids: ['cpi'] }] },
+  })
+  await replay(page, report, [{ event: 'report_available', at: time }], 'completed')
+  const actions = page.locator('#report-remediation')
+  await expect(actions).toContainText('February 2024')
+  await expect(actions).toContainText('102')
+  await expect(actions).toContainText('adds lag')
+  await expect(page.locator('#report-implications')).toHaveCount(0)
+  await expect(page.locator('#report-technical')).not.toHaveAttribute('open', '')
 })
 
 test.describe('bounded live decision journeys', () => {

@@ -4,6 +4,8 @@ from dataclasses import asdict, dataclass
 from datetime import date, datetime, timezone
 from time import monotonic
 
+from app.agents.model_analysis import (ANALYSIS_FIELDS, analysis_context, analysis_evidence, bind_implications,
+                                       bind_interventions, candidate_catalog, model_mechanism_rule)
 from app.agents.runtime import ToolReply, _declaration, bounded_loop
 from app.audit.evidence import EvidenceStore
 from app.audit.model_impact_tools import ModelImpactTools
@@ -14,7 +16,6 @@ from app.audit.risk_registry import IMPACT_RISKS, RISKS
 from app.audit.schemas import EvidenceRecord, ToolTrace, json_data
 from app.audit.tools import DEMO_ROOT
 from app.modeling.metric_engine import DEFAULT_MAX_ROWS, evaluate_output, inspect_evaluation_readiness
-from app.modeling.metric_registry import METRICS
 from app.modeling.model_specification import EVALUATION_MODES, SAVED_OLS, EvaluationConfiguration, ModelSpecification
 from app.modeling.prediction_comparison import compare_prediction_outputs
 
@@ -47,11 +48,6 @@ the saved ChronoGuard experiment. For publication lag compare Naive against Lag-
 Lag-adjusted against Point-in-time and distinguish feature differences from prediction errors. Use the tool results
 for all numbers. Never infer causality or transfer the estimates to a custom model. Finish with submit_impact and
 cite only evidence IDs returned by tools. Always call the final function by itself."""
-GENERAL_TOOLS = {
-    "inspect_evaluation_readiness": "Inspect model specification, configured metrics, input requirements, and readiness.",
-    "compute_model_metrics": "Validate and evaluate the supplied prediction output using the configured metrics.",
-    "compare_metric_results": "Validate alignment and compute paired comparisons for the supplied temporal variants.",
-}
 GENERAL_LIMITS = ("Caller-supplied results are descriptive unless temporal controls can be independently verified.",
                   "No training or model-specific diagnostics are performed for supplied models.")
 
@@ -103,6 +99,8 @@ class ModelImpactResult:
     findings: tuple[ImpactFinding, ...]
     evidence: tuple[EvidenceRecord, ...]
     errors: tuple[str, ...]
+    analysis: dict | None = None
+    failure_kind: str | None = None
 
 
 def _custom_evaluation(request, name):
@@ -158,14 +156,15 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
     custom = request.evaluation_mode != "predefined_experiment"
     recommend = bool(request.remediation and request.remediation.include_remediation_recommendations)
     investigate = bool(request.remediation and request.remediation.inspect_predefined_remediation)
+    draft = {}
+    prepared = []
     if custom:
         count = len(request.prediction_outputs)
         planning = "inspect_remediation_options" if recommend else "inspect_evaluation_readiness"
         required = ("compare_metric_results" if count > 1 else "compute_model_metrics" if count else planning,)
         if count and recommend:
             required += ("inspect_remediation_options",)
-        available = tuple(dict.fromkeys((*required, "inspect_evaluation_readiness")))
-        descriptions.update(GENERAL_TOOLS)
+        available = ()
     else:
         required = TOPICS[request.topic]
         if request.topic == "overall" and request.include_feature_revision:
@@ -173,9 +172,12 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
         if investigate and "inspect_remediation_experiment" not in required:
             required += ("inspect_remediation_experiment",)
         available = (*required, optional[request.topic]) if request.topic in optional else required
-    declarations = tuple(_declaration(tool, descriptions[tool], {}) for tool in available) + (
-        _declaration("submit_impact", "Cite the evidence for the requested model-impact investigation.",
-                     {"evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 6}}),)
+    submission_fields = (ANALYSIS_FIELDS if custom else
+                         {"evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 6}})
+    submission = _declaration("submit_impact", "Submit deterministic evidence and supported model analysis.", submission_fields)
+    if custom:
+        submission["parameters_json_schema"]["required"] = []  # A repair can supply just the rejected section.
+    declarations = tuple(_declaration(tool, descriptions[tool], {}) for tool in available) + (submission,)
 
     def execute(name, args):
         if args:
@@ -195,8 +197,6 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
                                              ("C_point_in_time_ols", "D_selected") if name in data[period].get("metrics", {})}
             return ToolReply({"evidence_id": record.evidence_id, "tool": name, "summary": summary}, {}, (record.evidence_id,))
         if custom:
-            if name in {operation for operation, _ in records.values()}:
-                raise ValueError("Reuse the evidence already returned for this operation.")
             data = _custom_evaluation(request, name)
             if name == "inspect_remediation_options":
                 data["remediation"] = get_remediation_recommendations(request.risk_context, request.model_specification,
@@ -206,15 +206,7 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
                                retrieved_at=datetime.now(timezone.utc), query_mode="model_evaluation",
                                limitations=GENERAL_LIMITS, details=data)
             records[record.evidence_id] = name, record
-            summary = {"readiness": data["readiness"], "sample_size": data.get("sample_size"),
-                       "results": [{"metric_id": row["metric_id"] if row["metric_id"] in METRICS else "custom_or_unsupported",
-                                    "status": row["status"], "value": row.get("value")}
-                                   for row in data.get("metrics", data.get("metric_requirements", ()))],
-                       "comparison_count": len(data.get("comparisons", ()))}
-            if name == "inspect_remediation_options":
-                summary["remediation_actions"] = sorted({(item["recommendation_category"], item["validation_status"])
-                                                        for item in data["remediation"]["recommendations"]})
-            return ToolReply({"evidence_id": record.evidence_id, "tool": name, "summary": summary}, {}, (record.evidence_id,))
+            return ToolReply({}, {}, (record.evidence_id,))
         try:
             if name == "compare_model_performance":
                 data = tools.compare_model_performance(request.topic if request.topic in ("publication_lag", "revision") else "all",
@@ -256,28 +248,72 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
             summary = data
         return ToolReply({"evidence_id": record.evidence_id, "tool": name, "summary": summary}, {}, (record.evidence_id,))
 
+    def findings(ids):
+        return tuple(ImpactFinding(records[key][0], request.scope, (key,), records[key][1].details,
+                                   GENERAL_LIMITS if custom else LIMITATIONS) for key in ids)
+
     def submit(args):
-        if not isinstance(args, dict) or set(args) != {"evidence_ids"}:
-            raise ValueError("Submit only saved experiment evidence IDs.")
-        ids = args["evidence_ids"]
+        if not isinstance(args, dict) or not args.keys() <= submission_fields.keys():
+            raise ValueError("Submit only the declared impact fields.")
+        if custom:
+            validators = {"implications": lambda value: bind_implications(value, temporal, request.model_specification.model_identity or ""),
+                          "interventions": lambda value: bind_interventions(value, candidates)}
+            errors = []
+            for section, validate in validators.items():
+                if section in draft:
+                    continue
+                try:
+                    draft[section] = validate(args[section])
+                except (KeyError, ValueError) as error:
+                    detail = str(error) if isinstance(error, ValueError) else "Supply this section."
+                    errors.append(f"{section}: {detail}")
+            if errors:
+                raise ValueError("Resubmit only the listed sections. " + " ".join(errors))
+            ids = tuple(records)
+            return (findings(ids), {"status": "validated_contextual_analysis", **draft}), ToolReply({}, {}, ids)
+        ids = args.get("evidence_ids")
         if (not isinstance(ids, list) or not 1 <= len(ids) <= 6 or any(not isinstance(key, str) or key not in records for key in ids)
                 or len(set(ids)) != len(ids)):
             raise ValueError("An impact evidence ID is missing, fabricated, or repeated.")
         if not set(required) <= {records[key][0] for key in ids}:
             raise ValueError("Cite evidence from all tools required for this impact topic.")
-        return tuple(ImpactFinding(records[key][0], request.scope, (key,), records[key][1].details,
-                                   GENERAL_LIMITS if custom else LIMITATIONS) for key in ids), ToolReply(
-            {}, {"evidence_ids": ids}, tuple(ids))
+        return (findings(ids), None), ToolReply({}, {"evidence_ids": ids}, tuple(ids))
 
     deadline = deadline if deadline is not None else monotonic() + 90
     if hasattr(backend, "with_generation_limits"):
         backend = backend.with_generation_limits(4096, "LOW")
     if custom:
-        instructions = ("You are the ChronoGuard Model Impact Analyst. Use the named required deterministic tool. "
-                        "The structured task and metrics are already fixed. The tool alone decides readiness and computes metrics. "
-                        "Do not infer training, risk attribution, or unsupported diagnostics. Submit returned evidence IDs alone.")
-        context = {"evaluation_mode": request.evaluation_mode, "prediction_task": request.model_specification.prediction_task,
-                   "output_count": len(request.prediction_outputs), "required_tools": required}
+        notify = on_event or (lambda *_args, **_fields: None)
+        for name in required[:max_tools]:
+            if monotonic() >= deadline:
+                break
+            started = monotonic()
+            notify("tool_started", tool=name)
+            reply = execute(name, {})
+            prepared.append(ToolTrace(name, {}, reply.evidence_ids, duration_seconds=monotonic() - started))
+            notify("tool_completed", tool=name, status="completed")
+            notify("evidence_collected", tool=name, evidence_ids=reply.evidence_ids)
+        if len(prepared) != len(required):
+            return ModelImpactResult("Model Impact Analyst", backend.model, "budget_exhausted", 0, tuple(prepared), None,
+                                     findings(records), store.records(), ("The deterministic evaluation budget elapsed.",),
+                                     {"status": "rule_based_fallback"}, "investigation_deadline" if monotonic() >= deadline else "tool_budget")
+        features, temporal = analysis_evidence(request.risk_context)
+        recommendation_rows = [item for _, record in records.values()
+                               for item in record.details.get("remediation", {}).get("recommendations", ())]
+        candidates = candidate_catalog(recommendation_rows, temporal)
+        _, examples = model_mechanism_rule(request.model_specification.model_identity or "")
+        example_text = f" Example operations: {examples}." if examples else ""
+        focus = ("In implications, cite exact finding keys. Explain how the verified temporal risk could affect a concrete model operation, "
+                 "how that could affect the stated prediction target, and how to test it on matched chronological forecasts."
+                 if temporal else "In implications, use findings: []. Explain how a concrete model operation could affect evaluation of the stated target; propose a chronological test.")
+        instructions = ("You are the ChronoGuard Model Impact Analyst. Call submit_impact once with implications and interventions. "
+                        f"{focus}{example_text} Keep the mechanism brief and qualitative, using 'could' or 'may'. "
+                        "Choose one or two candidate keys with a reason, trade-off and chronological test, or [] if none. "
+                        "A later cutoff needs compatible business lead time. A substitute needs verified vintages. No numerical claims or measured gains. "
+                        "For a repair, return only the requested sections.")
+        context = analysis_context(request, features, temporal, candidates,
+                                   [{"status": record.details["status"], "readiness": record.details["readiness"]}
+                                    for _, record in records.values()])
     else:
         instructions = INSTRUCTIONS
         context = {"request": {"topic": request.topic, "scope": request.scope, "cutoffs": request.cutoffs,
@@ -287,6 +323,12 @@ def run_model_impact_analysis(backend, request: ImpactRequest, *, max_rounds=6, 
                              "from R01/R02 attribution and describe only actual evaluated outcomes.")
     loop = bounded_loop(backend, instructions, json_data(context),
                         declarations, execute, submit, terminal="submit_impact", max_rounds=max_rounds,
-                        max_tools=max_tools, corrections=correction_budget, deadline=deadline, on_event=on_event)
-    return ModelImpactResult("Model Impact Analyst", backend.model, loop.status, loop.calls, loop.traces, loop.usage,
-                             loop.value or (), store.records(), loop.errors)
+                        max_tools=max_tools, corrections=correction_budget, deadline=deadline, on_event=on_event, record_turns=custom)
+    recovered = [key for key, (name, _) in records.items() if name in required]
+    output, analysis = loop.value or (findings(recovered) if custom else (), None)
+    if custom and analysis is None:
+        analysis = {"status": "partial_contextual_analysis" if draft else "rule_based_fallback",
+                    "implications": [], "interventions": [], **draft,
+                    "limitation": "Contextual model analysis was unavailable or did not pass validation. Verified tool findings are retained."}
+    return ModelImpactResult("Model Impact Analyst", backend.model, loop.status, loop.calls, (*prepared, *loop.traces), loop.usage,
+                             output, store.records(), loop.errors, analysis, loop.failure_kind)

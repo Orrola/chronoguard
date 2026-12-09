@@ -26,9 +26,10 @@ SUMMARIES = {
 class ModelError(Exception):
     """A provider failure with a safe, user-facing message."""
 
-    def __init__(self, message, *, retryable=False):
+    def __init__(self, message, *, retryable=False, category="provider_error"):
         super().__init__(message)
         self.retryable = retryable
+        self.category = category
 
 
 @dataclass(frozen=True, slots=True)
@@ -271,10 +272,11 @@ class LoopResult:
     traces: tuple[ToolTrace, ...]
     usage: dict[str, int] | None
     errors: tuple[str, ...]
+    failure_kind: str | None = None
 
 
 def bounded_loop(backend, instructions, context, declarations, execute, submit, *,
-                 terminal, max_rounds, max_tools, corrections, deadline, on_event=None):
+                 terminal, max_rounds, max_tools, corrections, deadline, on_event=None, record_turns=False):
     """Run explicit function calling using validated application callbacks."""
     trace, errors, usage = [], [], {}
     calls = used = invalid = 0
@@ -282,6 +284,7 @@ def bounded_loop(backend, instructions, context, declarations, execute, submit, 
     names = {tool["name"] for tool in declarations}
     notify = on_event or (lambda *_args, **_kwargs: None)
     transient_retry = False
+    failure_kind = None
     try:
         if monotonic() < deadline:
             session = backend.start(instructions, context, declarations)
@@ -289,9 +292,14 @@ def bounded_loop(backend, instructions, context, declarations, execute, submit, 
             if session is None or monotonic() >= deadline:
                 break
             calls += 1
+            started = monotonic()
             try:
                 turn = session.next_turn(feedback)
             except ModelError as error:
+                failure_kind = error.category
+                if record_turns:
+                    notify("model_turn", duration_seconds=monotonic() - started, remaining_seconds=max(0, deadline - started),
+                           failure_kind=failure_kind)
                 if error.retryable and not transient_retry:
                     transient_retry = True
                     errors.append(f"{error} One bounded provider retry was requested.")
@@ -299,10 +307,15 @@ def bounded_loop(backend, instructions, context, declarations, execute, submit, 
                     feedback = ()
                     continue
                 raise
+            if record_turns:
+                notify("model_turn", duration_seconds=monotonic() - started, remaining_seconds=max(0, deadline - started),
+                       finish_reason=turn.finish_reason, token_usage=turn.usage,
+                       functions=[call.name if call.name in names else "unrecognized_tool" for call in turn.calls])
             for key, count in (turn.usage or {}).items():
                 usage[key] = usage.get(key, 0) + count
             if not turn.calls:
                 reason = turn.finish_reason or "unknown"
+                failure_kind = "max_tokens" if reason == "MAX_TOKENS" else "invalid_structured_output"
                 errors.append(f"The model returned no function call (finish reason: {reason}).")
                 invalid += 1
                 if reason == "MAX_TOKENS" and invalid <= corrections:
@@ -341,9 +354,12 @@ def bounded_loop(backend, instructions, context, declarations, execute, submit, 
                         notify("evidence_collected", tool=name, evidence_ids=reply.evidence_ids)
                 except ValueError as error:
                     message = str(error)
+                    failure_kind = ("evidence_reference" if "finding key" in message or "candidate key" in message or
+                                    "same feature" in message or "matching availability" in message else "validation_failure")
                     invalid += 1
                     errors.append(message)
-                    notify("tool_completed", tool=name, status="rejected")
+                    notify("tool_completed", tool=name, status="rejected",
+                           **({"failure_kind": failure_kind, "validation_message": message} if record_turns else {}))
                     trace.append(ToolTrace(name, {}, error=message, duration_seconds=monotonic() - started))
                     if invalid > corrections:
                         state = "validation_failed"
@@ -353,14 +369,16 @@ def bounded_loop(backend, instructions, context, declarations, execute, submit, 
                 break
             feedback = tuple(replies)
         if state == "budget_exhausted":
+            failure_kind = "investigation_deadline" if monotonic() >= deadline else failure_kind or "round_or_tool_budget"
             errors.append("The investigation exhausted its round, tool, or duration budget.")
     except ModelError as error:
         state = "model_error"
+        failure_kind = error.category
         errors.append(str(error))
     finally:
         if session is not None and hasattr(session, "close"):
             session.close()
-    return LoopResult(value, state, calls, tuple(trace), usage or None, tuple(errors))
+    return LoopResult(value, state, calls, tuple(trace), usage or None, tuple(errors), None if state == "completed" else failure_kind)
 
 
 def run_historical_specialist(backend, client, request, schedule, role, *, deadline, max_rounds=7,

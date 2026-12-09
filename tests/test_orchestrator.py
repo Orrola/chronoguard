@@ -61,6 +61,14 @@ class Backend:
         if name == self.fail:
             raise ModelError("Mock specialist failure.")
         if name == "Model Impact Analyst":
+            if "required_tools" not in context:
+                cite = next((key for key, row in context["findings"].items() if "risk" in row), None)
+                candidate = next(iter(context["candidates"]), None)
+                action = {"candidate": candidate, "why": "This would preserve the available historical information.",
+                          "tradeoff": "Earlier inputs could respond more slowly.", "test": "Use chronologically matched forecasts."}
+                return Session([call("submit_impact", implications=[{"findings": [cite] if cite else [],
+                                "mechanism": "Timing could affect the inputs and fitted coefficients or tree splits used in prediction."}],
+                                interventions=[action] if candidate else [])])
             return Session([*(call(name) for name in context["required_tools"]),
                             lambda session, _: call("submit_impact", evidence_ids=session.ids)], collect=True)
         spec = context["features"][0]

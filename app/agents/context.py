@@ -11,6 +11,7 @@ from typing import Callable
 from uuid import uuid4
 
 from app.audit.schemas import AuditRequest, EvidenceRecord, FeatureAuditSpec, HistoricalAgentResult, SpecialistAgentResult
+from app.audit.task_contract import TaskContract
 from app.audit.risk_registry import RISK_BY_ROLE
 from app.data.dataset_builder import FEATURES
 from app.data.schemas import SeriesMetadata
@@ -72,6 +73,7 @@ class LeadRequest:
     text: str
     audit: AuditRequest | None = None
     dimensions: tuple[str, ...] = ()
+    task_contract: TaskContract | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +145,7 @@ class RunContext:
     deadline: float = field(init=False)
     finished_at: datetime | None = None
     validation: object = None
+    task_contract: TaskContract | None = None
     reads: VerifiedReads = field(default_factory=VerifiedReads, repr=False)
     _event_lock: RLock = field(default_factory=RLock, repr=False)
 
@@ -267,4 +270,5 @@ class RunContext:
                 "agent_executions": [{"id": item.invocation_id, "role": item.role, "features": item.feature_indices,
                                       "started_at": item.started_at, "finished_at": item.finished_at,
                                       "duration_seconds": item.duration_seconds, "status": item.result.status,
+                                      **({"failure_kind": item.result.failure_kind} if getattr(item.result, "failure_kind", None) else {}),
                                       "fred_http_requests": item.api_requests} for item in self.specialists]}

@@ -196,6 +196,10 @@ class ApiTests(TestCase):
         self.assertEqual(submit(client, FEATURE, key).status_code, 409)
         self.assertEqual(submit(client, PLAN).status_code, 503)
         visitor = TestClient(app)
+        for suffix in ("", "/events", "/report"):
+            response = visitor.get(f"{API}/audits/{run_id}{suffix}")
+            self.assertEqual(response.status_code, 401)
+            self.assertEqual(response.json()["error"]["code"], "session_required")
         visitor.post(API + "/session").raise_for_status()
         for suffix in ("", "/events", "/report"):
             self.assertEqual(visitor.get(f"{API}/audits/{run_id}{suffix}").status_code, 404)

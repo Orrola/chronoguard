@@ -145,7 +145,15 @@ class RunRegistry:
             if status in ("failed", "partial", "clarification_required"):
                 notes = " ".join(item for item in payload.get("limitations", ()) if isinstance(item, str))
                 validation = payload.get("configuration", {}).get("validation_status")
-                if re.search(r"Vertex AI HTTP 504\b|\bDEADLINE_EXCEEDED\b", notes):
+                model_failure = next((row["failure_kind"] for row in payload.get("execution", {}).get("agent_executions", ())
+                                      if row["role"] == "model_impact" and row.get("failure_kind")), None)
+                with self.lock:
+                    model_deadline = any(value["event"] == "specialist_deadline" and value.get("role") == "model_impact"
+                                         for _, value in run.events)
+                if model_failure or model_deadline:
+                    payload["execution_issue_role"] = "model_impact"
+                    payload["execution_issue"] = model_failure or "investigation_deadline"
+                elif re.search(r"Vertex AI HTTP 504\b|\bDEADLINE_EXCEEDED\b|Vertex AI request timed out", notes):
                     payload["execution_issue"] = "provider_timeout"
                 elif validation == "api_failure" or re.search(r"FRED (?:client could not|.*could not be retrieved|.*request failed)", notes, re.I):
                     payload["execution_issue"] = "data_retrieval"
@@ -165,6 +173,8 @@ class RunRegistry:
                          "status": status, "report_available": report is not None})
 
     def lookup(self, owner, run_id):
+        if not owner:
+            raise RunRejected(401, "session_required", "The workspace session is no longer available.")
         with self.lock:
             self._expire()
             run = self.runs.get(run_id)

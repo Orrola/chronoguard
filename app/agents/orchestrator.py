@@ -59,8 +59,8 @@ class Orchestrator:
             raise ValueError("Review availability and revision specialist results before starting full demo model impact.")
         audit = ctx.validation.request if ctx.validation else None
         remediation = audit.remediation if audit else None
-        if model_impact and remediation and any(
-                not any(item.role == role and index in item.feature_indices for item in ctx.specialists)
+        if model_impact and custom_evaluation and any(
+                not any(role in route["roles"] and index in route["feature_indices"] for route in ctx.routes)
                 for role in plan.dimensions if role in ("availability", "revision") for index in range(len(plan.features))):
             raise ValueError("Review the requested feature audit evidence before remediation.")
 
@@ -82,7 +82,7 @@ class Orchestrator:
                                            maximum_prediction_rows=audit.maximum_prediction_rows if audit else DEFAULT_MAX_ROWS,
                                            remediation=remediation,
                                            risk_context=json_data(build_report(ctx, include_remediation=False))
-                                           if remediation and custom_evaluation else None)
+                                           if custom_evaluation and set(plan.dimensions) & {"availability", "revision"} else None)
         previous = self._covered(roles, indices, focus, topic)
         if previous:
             ctx.emit("investigation_reused", roles=roles, feature_indices=indices, evidence_ids=previous)

@@ -2,7 +2,7 @@
 
 import calendar
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from time import monotonic
@@ -16,6 +16,7 @@ from app.agents.runtime import ToolReply, _declaration, bounded_loop
 from app.audit.evidence import EvidenceStore
 from app.audit.schemas import AuditRequest, FeatureAuditSpec, HistoricalAgentResult, ToolTrace, json_data
 from app.audit.tools import DEMO_ROOT
+from app.audit.task_contract import TaskContract, assess_delivery
 from app.audit.validation import validate_audit_request
 from app.data.dataset_builder import FEATURES, LAST_CUTOFF, forecast_cutoffs, quarter_end, quarter_start
 from app.data.forecast_schedule import HistoricalBudget
@@ -416,6 +417,20 @@ def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budge
     if client_factory is None:
         client_factory = lambda: FredClient(timeout=8)
     ctx = RunContext(request, budget, on_progress=on_progress)
+    ctx.task_contract = request.task_contract or (TaskContract.for_audit(request.audit) if request.audit and request.audit.dimensions else None)
+
+    def finalize(**kwargs):
+        report = build_report(ctx, **kwargs)
+        if ctx.task_contract:
+            delivery = assess_delivery(ctx.task_contract, report, ctx.progress)
+            if ctx.status == "completed" and (delivery["unresolved"] or not delivery["evidence_validated"]):
+                ctx.status = "partially_completed" if delivery["delivered"] or report.evidence_ids else "insufficient_evidence"
+            if (ctx.status == "execution_failed" and report.evidence_ids and delivery["evidence_validated"]
+                    and delivery["delivered"].keys() & {"evaluation_plan", "evaluation_results"}):
+                ctx.status = "partially_completed"
+            report = replace(report, status=ctx.status, task_contract=delivery)
+        ctx.emit("run_finished", status=ctx.status)
+        return report
     ctx.emit("run_started", run_id=ctx.run_id)
     authoritative = request.audit is not None and bool(request.audit.mode or request.audit.dimensions or request.audit.schedule)
     if authoritative:
@@ -423,7 +438,6 @@ def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budge
             ctx.deadline = min(ctx.deadline, monotonic() + historical_budget.deadline_seconds)
         structured_request = request.audit
         if request.text not in (structured_request.instructions, "Audit the validated structured request."):
-            from dataclasses import replace
             structured_request = replace(structured_request, instructions=" ".join(value for value in
                                          (structured_request.instructions, request.text) if value))
         ctx.validation = validate_audit_request(structured_request, client_factory, historical_budget=historical_budget,
@@ -438,8 +452,7 @@ def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budge
             ctx.errors.extend(validated.issues)
             ctx.status = "execution_failed" if validated.status == "api_failure" else "clarification_required"
             ctx.finished_at = datetime.now(timezone.utc)
-            ctx.emit("run_finished", status=ctx.status)
-            return LeadResult(build_report(ctx), ctx, backend.model, 0, (), None)
+            return LeadResult(finalize(), ctx, backend.model, 0, (), None)
         topic = "overall"
         if (structured_request.remediation and structured_request.remediation.inspect_predefined_remediation
                 and structured_request.dimensions == ("model_impact",) and structured_request.evaluation_configuration is None):
@@ -614,8 +627,7 @@ def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budge
             ctx.status = "partially_completed" if evidence else "execution_failed"
             selected = tuple(dict.fromkeys(evidence))
         ctx.finished_at = datetime.now(timezone.utc)
-        ctx.emit("run_finished", status=ctx.status)
-        return LeadResult(build_report(ctx, evidence_ids=selected), ctx, backend.model, 0, (), None)
+        return LeadResult(finalize(evidence_ids=selected), ctx, backend.model, 0, (), None)
 
     model = backend.with_deadline(ctx.deadline) if hasattr(backend, "with_deadline") else backend
     hint = _required(request.text, request.dimensions)
@@ -681,8 +693,7 @@ def run_audit(request: LeadRequest | str, backend, *, client_factory=None, budge
         if monotonic() >= ctx.deadline:
             ctx.errors.append("The run deadline elapsed before a valid report could be finalized.")
     ctx.finished_at = datetime.now(timezone.utc)
-    ctx.emit("run_finished", status=ctx.status)
-    report = build_report(ctx, evidence_ids=selected, clarification=questions, lead_usage=loop.usage)
+    report = finalize(evidence_ids=selected, clarification=questions, lead_usage=loop.usage)
     return LeadResult(report, ctx, model.model, loop.calls, loop.traces, loop.usage)
 
 

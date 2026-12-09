@@ -6,6 +6,7 @@ from datetime import date
 from app.agents.context import RunContext
 from app.audit.schemas import HistoricalAgentResult, RiskStatus as Risk, json_data
 from app.audit.remediation import get_remediation_recommendations, verified_experiment_action
+from app.audit.report_reasoning import build_decision_context
 from app.audit.risk_registry import RISKS, RISK_BY_ROLE, risk_record
 from app.audit.tools import period_end
 from app.data.dataset_builder import FEATURES
@@ -45,6 +46,9 @@ class AuditReport:
     evidence_registry: dict = field(default_factory=dict)
     model_evaluation: dict | None = None
     remediation: dict | None = None
+    decision_context: dict = field(default_factory=dict)
+    task_contract: dict = field(default_factory=dict)
+    model_analysis: dict | None = None
 
 
 def _dimension_risk(findings):
@@ -291,7 +295,12 @@ def build_report(ctx: RunContext, *, evidence_ids=(), clarification=(), lead_usa
                        "supporting_risk_ids": sorted({risk for row in recommendations for risk in row["applicable_risk_ids"]}),
                        "recommendations": recommendations, "experiment": saved, "evidence_ids": tuple(dict.fromkeys(sources)),
                        "limitations": ("Customer models are not trained. Performance gains are not guaranteed.",)}
+    decision_context = (build_decision_context(features, indicators, historical, ctx.evidence, configuration, model_evaluation, remediation)
+                        if include_remediation else {})
+    analysis = next((item.result.analysis for item in reversed(ctx.specialists)
+                     if item.role == "model_impact" and item.result.analysis), None)
     return AuditReport(ctx.status, configuration["dimensions"], plan.cutoff if plan else validation.request.forecast_cutoff if validation else None, tuple(indicators),
                        features, impact, selected_ids, tuple(dict.fromkeys(limits)), questions,
                        tuple(_metadata(row) for row in ctx.candidates.values())[:8] if clarification else (), ctx.summary(lead_usage),
-                       ctx.run_id, configuration, schedule, historical, unexamined, dict(RISKS), dict(ctx.evidence), model_evaluation, remediation)
+                       ctx.run_id, configuration, schedule, historical, unexamined, dict(RISKS), dict(ctx.evidence), model_evaluation, remediation,
+                       decision_context, model_analysis=analysis)
