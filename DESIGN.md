@@ -1,179 +1,113 @@
 ## 1. User Story
 
-As a quantitative data scientist, I aim to quickly identify relevant economic features and assess the impact of time-series data leaks on the performance of predictive models, in order to produce more reliable results.
+As a quantitative data scientist, I want to quickly identify temporal leakage risks in economic features and assess their potential impact on the performance of predictive models and obtain evidence-based recommendations, so that I could make more reliable modeling decisions.
 
 
 ## 2. Design
 
-### 2.1 Background
+### 2.1 Architecture and Workflow
 
-ChronoGuard is a time-series data leakage audit tool for financial modeling, primarily designed to address two risks: R01 (publication delay), where observed values are unavailable at the forecast cutoff date; and R02 (data revisions), where a specific version of the data is unavailable at that cutoff date.  
-The current version supports auditing publicly available economic indicators, recommends historically valid observations and years, and analyzes predefined forecasting experiments. In the future, by integrating client data, feature generation processes, historical source information, and model configurations, the tool will support customized leakage audits and controlled experiments tailored to specific clients.
+ChronoGuard employs a layered, multi-agent architecture consisting of a lead agent and three specialized agents: the Availability Auditor, the Revision Auditor, and the Model Impact Analyst.
 
-### 2.2 Input & Output
+**Lead Agent** : Interprets user needs, identifies missing information, validates the scope of the investigation using deterministic tools, and dynamically routes tasks to the appropriate experts.
 
-The system primarily accepts structured input to define the audit scope and forecast conditions, while also supporting optional natural language commands, and the agent outputs a structured and evidence-grounded audit report.
+**Availability Auditor** : Determines whether economic observation data is available at the cutoff date for historical forecasts and identifies historically applicable alternatives.
 
-**Input**
+**Revision Auditors** : Compares historical data across years, assesses revision risks, and verifies the use of potentially invalid data.
 
-| Field | Requirement | Description |
-|---|---|---|
-| Audit Mode | Required | Custom audit or predefined experiment |
-| Economic Indicators | Required for feature audits | Selected from a verified catalog or dynamic FRED search |
-| Audit Granularity | Required for feature audits | Single cutoff or historical schedule |
-| Observation Period | Conditional | Requested observation date or historical period range |
-| Forecast Cutoff | Conditional | Historical prediction date for single-cutoff audits |
-| Forecast Schedule | Conditional | Monthly or quarterly frequency and period-end offset |
-| Audit Dimensions | Required | Availability, revision, or predefined model impact |
-| Investigation Depth | Optional | Quick check or full feature audit |
-| Feature Usage | Optional | Proposed, reported, or unspecified |
-| Reported Value and Vintage | Optional | Evidence supporting actual feature usage |
-| Comparison Vintage | Optional | Alternative version for revision comparison |
-| Additional Instructions | Optional | Natural-language investigation requirements |
+**Model Impact Analyst** : Use supported assessment tools and experimental evidence to investigate the potential impact of time lags on model performance.
 
-**Output**
+Through a multi-agent collaboration mechanism, each expert investigates different risk dimensions and feeds back the results to the Lead Agent, who then synthesizes the relevant evidence, limitations, and actionable recommendations.
 
-| Component | Description |
-|---|---|
-| Feature Availability | Historical availability and publication lag |
-| Feature Eligibility | Eligibility under the specified forecast conditions |
-| Risk Assessment | Independent R01 and R02 findings |
-| Historical Statistics | Availability rates, lag distributions, and vintage differences |
-| Model Impact | Performance and model diagnostics from the predefined experiment |
-| Recommendations | Eligible observation periods and historical vintages |
-| Supporting Evidence | Data sources, provenance, coverage, and limitations |
+The whole structure is as follows:
 
-When the data version actually used by the user is unavailable, the system reports only potential risks and does not directly conclude that a data leak has occurred in the model.
+```mermaid
+flowchart TD
+    U["User Request"] --> L["Lead Agent"]
+    L --> V["Scope Validation"]
+    V -->|Missing information| U
 
+    V -->|Conditional routing| A["Availability Auditor"]
+    V -->|Conditional routing| R["Revision Auditor"]
 
-### 2.3 Agent Architecture
+    A -->|Findings| LR["Lead Evidence Review"]
+    R -->|Findings| LR
 
-ChronoGuard is a multi-agent architecture with one Lead and three Specialists, powered by Gemini through Vertex AI. The agents determine what to investigate, while deterministic Python tools retrieve data, calculate statistics, and validate findings.
+    LR -->|If requested| M["Model Impact Analyst"]
+    V -->|Standalone evaluation| M
 
-```
-Structured Input / Natural Language
-                 |
-                 v
-            Lead Agent
-     (Understanding & Routing)
-                 |
-        +--------+--------+
-        |                 |
-     Agent A           Agent B
-  Availability        Revision
-        |                 |
-        +--------+--------+
-                 |
-           Lead Review <----+
-                 |          |
-        Evidence sufficient?
-           /           \    |
-         Yes            No--+
-           |        Targeted Follow-up
-           v
-    Model impact requested?
-         /       \
-       Yes        No
-        |          |
-     Agent C       |
-   Model Impact    |
-        |          |
-        +----+-----+
-             |
-     Evidence Validation
-             |
-      Final Audit Report
+    A <--> T["Deterministic Tools"]
+    R <--> T
+    M <--> T
 
-Shared across agents:
-RunContext / Evidence Store / Risk Registry
+    T -->|READ| F["FRED / ALFRED"]
+    T -->|READ| D["Experiment Artifacts"]
 
-Alternative route:
-Model-impact-only request -> Lead -> Agent C
+    T <-->|READ/WRITE| E["RunContext & Evidence Store"]
+    L <-->|READ/WRITE| E
+
+    LR -->|Feature-only audit| S["Lead Synthesis"]
+    M -->|Findings| S
+
+    S --> G["Report Validation"]
+    G --> O["Model Reliability Report"]
+    O -->|WRITE| U
+
+    classDef agent fill:#e0f2f1,stroke:#0d9488,color:#134e4a
+    classDef data fill:#f1f5f9,stroke:#94a3b8,color:#334155
+    classDef state fill:#fffbeb,stroke:#d97706,color:#92400e
+
+    class L,A,R,M,LR,S agent
+    class T,F,D data
+    class E state
 ```
 
-#### Lead Agent
+### 2.2 Tools and Environment Interaction
 
-Identify structured content in user input, verify the scope, resolve metrics as needed, select experts, review the adequacy of evidence, and request targeted follow-up actions. Ensure the authority of structured fields.
+ChronoGuard uses tool calls to separate the agent’s reasoning from deterministic execution. The agent decides what to investigate, while the tool retrieves historical observations, compares data versions across different points in time, and evaluates model results.
 
-#### Agent A — Availability Auditor
+READ: User requests, FRED/ALFRED observations, historical versions, and experiment results.
 
-Query historical data and the release status of initial records to determine whether they qualify as observations; calculate the lag time from the end of the period to the release date, and recommend earlier observations that meet the criteria. Historical scheduling information provides availability rates, evidence coverage, and lag distributions.
+READ/WRITE: RunContext and Evidence Store are used to maintain shared task state, intermediate findings, and traceable evidence.
 
-#### Agent B — Revision Auditor
+WRITE: Execution events and final audit reports are transmitted to the user interface.
 
-Responsible for retrieving and comparing different historical versions of the same economic indicator, analyzing the frequency of data revisions, the magnitude of revisions, and potential future risks of information leakage.
-
-Main Tools:
-
-- Historical Vintage Retrieval
-- Revision Frequency Calculation
-- Revision Magnitude Calculation
-
-#### Agent C — Model Impact Analyst
-
-Based on the findings from the first two agents, and given sufficient data and model configurations, construct different historical data environments, invoke model training and evaluation tools, and quantify the potential impact of data leakage on model performance.
-
-Main Tools：
-
-- Dataset Reconstruction
-- OLS Model Training
-- Model Performance Comparison
-- Feature Contribution Analysis（可选）
-
-
-### 2.4 Data Environment (READ / WRITE)
-
-The current system uses FRED and ALFRED as its open data environments.
-
-FRED is used to obtain the latest versions of economic data, while ALFRED is used to reconstruct the versions of data available at historical forecast points.
-
-READ:
-
-- User's model specification
-- FRED series metadata
-- Latest economic observations
-- ALFRED historical vintages
-- Historical release records
-- Previous audit findings
-- Model evaluation results
-
-WRITE:
-
-- Structured model specification
-- Audit plan
-- Feature eligibility report
-- Reconstructed datasets
-- Experiment results
-- Shared state and evidence store
-- Final audit report
-
-The system does not modify external databases or users' original models. All write operations occur within the application's internal experimental environment and runtime.
-
+The system accesses external economic data in read-only mode and does not modify users’ production models. Experimental results are distinguished from measurement effects generated by individual user models to prevent invalid conclusions.
 
 ## 3. Evaluation
 
+**Test Data Sources:** 
+
+We constructed a frozen evaluation dataset consisting of 14 cases using verifiable historical versions of FRED/ALFRED. a testing model based on classical financial concepts, and representative user scenarios (including ambiguous requests, missing information, and unsupported inquiries).
+
+**Evaluation Criteria:** 
+
+To evaluate whether ChronoGuard meets user requirements, we focus on four dimensions: accurate identification of temporal leakage, correct assessment of a model’s potential impact, evidence-based and actionable recommendations, and task efficiency. A deterministic Python evaluator checks task completion, scope accuracy, risk classification, evidence basis, specialist routing, clarification behavior, numerical consistency, and unsupported performance claims. A case is considered passed only when all applicable criteria are met.
+
+**Evaluation-Driven Iterative Optimization:** 
+
+Baseline failures prompted me to optimize agent prompts, routing strategies, evidence verification, and context management. Under the same frozen development protocol, the task success rate improved from 9/14 to 13/14, while recorded token usage decreased by 57.8% and average latency dropped by 41.2%. This demonstrates that ChronoGuard's risk assessment is faster and more reliable, enabling more informed modeling decisions.
+
 ## 4. Token Cost
 
-Phase 3.3: Optimization Runs recorded a total of 14 tasks, using 155,716 tokens in total. Based on AI pricing assumptions ($1.50 per million input tokens and $9 per million output tokens, including inference), the total cost of the LLM was $0.448, or $0.032 per task. Actual costs and task complexity may vary; infrastructure costs are not included. Structured input, query reuse, and limited follow-up questions can reduce unnecessary workload.
+ChronoGuard uses the Gemini 3.5 Flash model on Vertex AI. Based on current pricing, Per million uncached input tokens charges $1.50 and output and thinking tokens charges $9.00.
+
+The 14-case evaluation yielded an average cost per attempt of $0.032. Four successful dialogue investigations cost between approximately $0.024 and $0.049 each, including one at $0.049 that incorporated A/B/C audits and one at $0.047 involving multiple rounds of investigation.
+
+Selective routing, context management, evidence reuse, and bounded tool calls helped control resource consumption. Actual billing amounts have not yet been verified.
+
 
 ## 5. Metrics
 
-## 5. Metrics
+After deployment, I hope to evaluate Chronoguard’s real-world value by monitoring four dimensions:
 
-| Metric | Description |
-|---|---|
-| Task Success Rate | Proportion of audits satisfying predefined acceptance criteria. |
-| Risk Precision and Recall | Accuracy and completeness of leakage detection on labeled cases. |
-| Evidence Grounding Rate | Proportion of findings supported by valid evidence. |
-| Audit Coverage | Proportion of requested observations successfully assessed. |
-| Routing Efficiency | Frequency of unnecessary specialist invocations. |
-| Execution Latency | Median and P95 end-to-end response times. |
-| Failure Rate | Frequency of API failures, timeouts, and incomplete audits. |
-| Cost per Audit | Token consumption and estimated execution cost per completed task. |
+- **Adoption and Retention**: First-time audit conversion rate, the number of audits per active user, and repeat usage.  
+- **User Value**: User-reported improvements in modeling decisions, particularly regarding the practicality and adoption rate of recommendations.  
+- **Audit Quality**: Precision and recall of time risks, as well as evidence accuracy.  
+- **Operational Efficiency**: Task completion rate, P95 latency, API failure rate, and cost per successful audit. 
 
 ## 6. Risks
-
-1. ALFRED records may be incomplete, and the date of initial recording may differ from the original publication date.
-2. Duplicate data values may obscure actual source information. The system can distinguish between unknown evidence, API failures, and partial coverage, and imposes limits on requests and time budgets.
-3. Historical results do not guarantee future availability.
-4. Small-scale OLS experiments in the demo cannot quantify the impact on any customer’s model. Data import delays, preprocessing leaks, private pipeline audits, and customer-specific retraining are still outside the current scope.
+**Data Availability**: The coverage of historical vintage is uncertain. Not all general economic features have modification records.
+**Model Generalization**:The predefined experiment could not determine the performance impact for the client. In our experiment, the raw RMSE improved by 9.60% across 19 forecasts, but in the three 2026 out-of-range forecasts, the RMSE increased by only 0.41%.
+**Operational reliability**: External API failures and timeouts from model providers may cause the investigation to be interrupted.
+**User Demand and Privacy**: Because financial data involves extremely strict privacy protections, although I have designed interfaces and features that can connect to corporate databases in the future, I cannot confirm how much actual demand there will be. Furthermore, the market is often unpredictable, and ChronoGuard only provides recommendations for model refinement to a certain extent.
